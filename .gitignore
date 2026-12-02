@@ -20,6 +20,7 @@ data/processed/*
 data/chroma/
 data/models/
 data/*.db
+data/*.db-*
 data/uploads/
 logs/
 

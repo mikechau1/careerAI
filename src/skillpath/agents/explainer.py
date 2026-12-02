@@ -18,13 +18,14 @@ or catalog evidence is explicitly distinguished from recommendation metadata.
 """
 
 import json
-from dataclasses import asdict, replace
+from dataclasses import replace
 from urllib.parse import quote
 
 from skillpath.agents.evidence import EvidenceRetriever
 from skillpath.agents.explanation_models import Evidence, ExplanationBundle, GroundedClaim, RecommendationExplanation
 from skillpath.agents.guardrails import check_request, unsafe_payload, validate_selection
 from skillpath.profile import Profile
+from skillpath.validation import validate_profile
 
 
 def _claims(profile: Evidence, evidence: tuple[Evidence, ...]) -> tuple[RecommendationExplanation, ...]:
@@ -65,7 +66,7 @@ def _claims(profile: Evidence, evidence: tuple[Evidence, ...]) -> tuple[Recommen
             if relevant:
                 add("gaps", "The skill-gap analysis flags " + ", ".join(
                     f"{s} ({gaps[s].fields['status']})" for s in relevant[:5]) + ".",
-                    *(gaps[s] for s in relevant[:5]))
+                    document, *(gaps[s] for s in relevant[:5]))
             caveats.append("These are evidence-based fit observations, not exact hybrid score attribution or a hiring guarantee.")
             if document is None:
                 caveats.append("Posting evidence is unavailable or excluded; only recommendation metadata is available.")
@@ -105,6 +106,7 @@ class Explainer:
         reason = check_request(request)
         if reason:
             return ExplanationBundle("blocked", (), (), (), "not_called", reason)
+        validate_profile(profile)
         if not isinstance(profile, Profile) or not isinstance(profile.skills, list) or any(
             not isinstance(s, str) for s in profile.skills
         ) or (profile.target_role is not None and not isinstance(profile.target_role, str)):
@@ -122,8 +124,8 @@ class Explainer:
         warnings = list(pack.warnings)
         status = "not_configured"
         if self.provider is not None:
-            context = {"request": request, "evidence": [asdict(e) for e in evidence],
-                       "approved_items": [asdict(item) for item in items]}
+            from skillpath.agents.llm import selection_context
+            context, offered = selection_context(evidence, items)
             try:
                 # Avoid an unexpectedly large provider request; fallback still covers all items.
                 if len(json.dumps(context, ensure_ascii=False)) > 80000:
@@ -134,11 +136,11 @@ class Explainer:
                 warnings.append("Provider unavailable or failed; deterministic evidence-based explanations used.")
             else:
                 try:
-                    selections = validate_selection(response, items)
+                    selections = validate_selection(response, offered)
                     selected = []
-                    for item in items:
-                        by_id = {claim.claim_id: claim for claim in item.claims}
-                        claims = tuple(by_id[c] for c in selections[(item.kind, item.item_id)])
+                    for item, aliases in zip(items, offered):
+                        by_id = {alias.claim_id: original for alias, original in zip(aliases.claims, item.claims)}
+                        claims = tuple(by_id[c] for c in selections[(aliases.kind, aliases.item_id)])
                         selected.append(replace(item, claims=claims, mode="llm"))
                     items, status = tuple(selected), "used"
                 except Exception:

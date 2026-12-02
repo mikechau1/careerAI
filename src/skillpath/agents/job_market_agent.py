@@ -4,6 +4,7 @@ from skillpath.agents.state import AgentRun, WorkflowState
 from skillpath.agents.tools import CareerTools, frame_result
 from skillpath.memory import MemoryStore
 from skillpath.recsys.base import RESULT_COLUMNS
+from skillpath.validation import validate_feedback
 
 
 def job_market_agent(state: WorkflowState, *, tools: CareerTools, memory: MemoryStore | None) -> dict:
@@ -11,7 +12,7 @@ def job_market_agent(state: WorkflowState, *, tools: CareerTools, memory: Memory
     profile, feedback = state["profile"], {}
     feedback_ok = True
     if memory is not None and profile.profile_id is not None:
-        feedback = run.call("MemoryStore.get_job_feedback", memory.get_job_feedback, profile.profile_id)
+        feedback = run.call("MemoryStore.get_job_feedback", lambda: validate_feedback(memory.get_job_feedback(profile.profile_id)))
         feedback_ok = feedback is not None
     else:
         run.event("MemoryStore.get_job_feedback", "skipped", "No memory store or persisted profile identity supplied.")

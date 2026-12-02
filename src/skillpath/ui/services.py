@@ -9,6 +9,7 @@ import math
 from dataclasses import asdict, replace
 import json
 from pathlib import Path
+import io
 
 from skillpath.agents import CareerOrchestrator
 from skillpath.agents.explainer import Explainer
@@ -18,6 +19,7 @@ from skillpath.data.roles import ROLE_FAMILIES
 from skillpath.memory import MemoryStore
 from skillpath.profile import Profile
 from skillpath.resume import parse_resume, read_resume
+from skillpath.validation import MAX_SKILLS, text as validate_text, validate_options, validate_profile
 
 
 class DashboardError(Exception):
@@ -27,21 +29,27 @@ class DashboardError(Exception):
 def profile_from_form(*, skills, context, target_role, title="", years=None, degree=None,
                       previous: Profile | None = None) -> Profile:
     """Map UI values onto the existing Profile; context includes experience/interests."""
-    if target_role not in {name for name, _ in ROLE_FAMILIES}:
+    if not isinstance(target_role, str) or target_role not in {name for name, _ in ROLE_FAMILIES}:
         raise DashboardError("Select a target role before saving.")
     if not isinstance(context, str) or len(context) > 20000:
         raise DashboardError("Keep experience, interests, and resume context within 20,000 characters.")
-    if not isinstance(skills, list) or any(not isinstance(s, str) or not s.strip() for s in skills):
+    if not isinstance(skills, list) or len(skills) > MAX_SKILLS or any(not isinstance(s, str) or not s.strip() for s in skills):
         raise DashboardError("Select skills from the available list.")
     if not skills and not context.strip():
         raise DashboardError("Add skills or describe your experience and interests.")
     if years is not None and (isinstance(years, bool) or not isinstance(years, (int, float))
-                              or not math.isfinite(years) or not 0 <= years <= 60):
+                              or not 0 <= years <= 60 or not math.isfinite(years)):
         raise DashboardError("Experience must be between 0 and 60 years, or left blank.")
     previous = previous if previous is not None else Profile()
-    return replace(previous, skills=list(dict.fromkeys(skills)), text=context.strip(), target_role=target_role,
+    try:
+        validate_profile(previous)
+        validate_text(title, "title", 150)
+        result = replace(previous, skills=list(dict.fromkeys(skills)), text=context.strip(), target_role=target_role,
                    title=title.strip() or None, years_experience=float(years) if years is not None else None,
                    highest_degree=degree, skill_levels={s: level for s, level in previous.skill_levels.items() if s in skills})
+        return validate_profile(result)
+    except ValueError as error:
+        raise DashboardError(str(error)) from error
 
 
 def profile_signature(profile: Profile, *, k: int, weeks: int, use_llm: bool) -> str:
@@ -92,19 +100,41 @@ class DashboardService:
             raise DashboardError("The profile could not be saved. Check local storage access.") from error
 
     def import_resume(self, data: bytes, filename: str, *, previous: Profile | None = None) -> Profile:
+        if not isinstance(data, bytes):
+            raise DashboardError("Upload a PDF or UTF-8 text file.")
         if len(data) > 5 * 1024 * 1024:
             raise DashboardError("Use a resume smaller than 5 MB.")
         try:
+            validate_text(filename, "filename", 255, nonempty=True)
+            extension = Path(filename).suffix.lower()
+            if extension not in {".pdf", ".txt", ".md"}:
+                raise ValueError("unsupported upload")
+            if extension == ".pdf":
+                if not data.startswith(b"%PDF-"):
+                    raise ValueError("invalid PDF signature")
+                from pypdf import PdfReader
+                reader = PdfReader(io.BytesIO(data))
+                if reader.is_encrypted or len(reader.pages) > 20:
+                    raise ValueError("encrypted or oversized PDF")
+            else:
+                decoded = data.decode("utf-8")
+                validate_text(decoded, "resume text", 20000, nonempty=True)
+                if data.startswith(b"%PDF-"):
+                    raise ValueError("disguised PDF")
             text = read_resume(data, filename=filename)
             if not text or len(text) > 20000:
                 raise ValueError("empty or oversized resume")
             return parse_resume(text, target_role=previous.target_role if previous else None,
                                 profile_id=previous.profile_id if previous else None)
         except Exception as error:
-            raise DashboardError("Resume text could not be extracted. Use a readable PDF or a short TXT/Markdown file.") from error
+            raise DashboardError("Resume text could not be extracted. Use an unencrypted PDF of at most 20 pages, "
+                                 "or UTF-8 TXT/Markdown within 20,000 characters.") from error
 
     def recommend(self, profile_id: str, *, k=10, weeks=6, use_llm=False) -> WorkflowResult:
         try:
+            validate_options(k=k, weeks=weeks)
+            if type(use_llm) is not bool:
+                raise ValueError("provider option must be boolean")
             if use_llm not in self._runners:
                 self._runners[use_llm] = self._runner_factory(
                     memory=self._memory(), explainer=Explainer.from_env() if use_llm else Explainer())

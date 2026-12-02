@@ -7,6 +7,7 @@ from skillpath.agents.tools import CareerTools
 from skillpath.data.roles import ROLE_FAMILIES
 from skillpath.memory import MemoryStore
 from skillpath.profile import Profile
+from skillpath.validation import validate_profile
 
 
 def profile_agent(state: WorkflowState, *, tools: CareerTools, memory: MemoryStore | None) -> dict:
@@ -37,6 +38,10 @@ def profile_agent(state: WorkflowState, *, tools: CareerTools, memory: MemorySto
         return clarify("Provide a profile with skills or resume text and a target role.")
     if not isinstance(profile, Profile):
         return clarify("The retrieved profile is invalid; provide a valid Profile.")
+    try:
+        validate_profile(profile)
+    except ValueError as error:
+        return clarify(str(error))
     if profile.profile_id is not None and (not isinstance(profile.profile_id, str) or not profile.profile_id.strip()):
         return clarify("Provide a valid persisted profile ID or leave it unset.")
     role = state.get("target_role") if state.get("target_role") is not None else profile.target_role

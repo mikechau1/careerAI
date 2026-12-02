@@ -105,8 +105,34 @@ Conversations are bound to saved profile/settings/feedback/result fingerprints.
 When that context changes, history stays readable but further replies require
 a new conversation. Recommendation snapshots are not persisted: after restarting
 the app, regenerate results before discussing them. Missing results produce
-guidance instead of fabricated answers. Interrupted writes leave an unanswered
-message that can be explicitly retried; use one writer/tab per conversation.
+guidance instead of fabricated answers. New chat turns are appended atomically;
+stale concurrent writers are rejected and must reload. Profile/feedback snapshots
+are checked inside the write transaction. Legacy unanswered messages can still be
+retried without duplicating the question. Failed new writes keep an unsaved draft
+in the browser session for explicit retry, without committing a partial turn.
+
+M3 input bounds apply at UI, agent, and storage boundaries. Profile text is limited
+to 20,000 characters and skill collections to 400 names. Workflow requests allow
+at most 50 jobs, 20 gaps, and 5 courses per gap. Feedback is capped at 200 jobs per
+profile to bound hybrid similarity work; existing preferences can be updated or
+cleared through MemoryStore. Excess legacy feedback is withheld from inference.
+Uploads are limited to 5 MB; PDFs
+must be unencrypted and at most 20 pages, while text uploads must be UTF-8.
+Parsing stays in process; these checks are not a PDF sandbox or hard CPU limit.
+Chat messages are limited to 2,000 input characters and conversations to 201 stored
+messages through the chat API (normally 100 turns plus context metadata). Start a
+new conversation at the limit; existing data is retained. Larger legacy histories
+remain in SQLite but are not loaded into the chat UI.
+
+The application runner disables environment-enabled external LangSmith tracing.
+Optional providers receive only approved claim labels and opaque selection handles,
+not raw questions, resume/profile fields, descriptions, or URLs; contact redaction
+on claim labels is best effort. Custom callbacks/providers outside that runner
+remain the host application's responsibility. New SQLite files use owner-only
+permissions; existing file permissions are left unchanged. Local profile IDs
+scope operations but do not authenticate users. Model/joblib artifacts must come
+from trusted preparation; loading arbitrary pickle-based caches is not safe.
+The Streamlit configuration hides internal exception details from browser users.
 
 **Run the tests**
 

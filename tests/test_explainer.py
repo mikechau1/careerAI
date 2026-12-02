@@ -77,8 +77,10 @@ def test_provider_receives_untrusted_evidence_and_only_approved_claims_are_rende
     context = provider.generate.call_args.args[0]
     assert context["evidence"] and context["approved_items"]
     assert "PRIVATE RESUME" not in json.dumps(context)
-    allowed = {c["claim_id"] for i in context["approved_items"] for c in i["claims"]}
+    # Provider handles are opaque; public results retain original cited claim IDs.
+    allowed = {c.claim_id for i in explain(data).items for c in i.claims}
     assert all(c.claim_id in allowed for item in result.items for c in item.claims)
+    assert context["approved_items"][0]["item_id"] == "item0"
 
 
 @pytest.mark.parametrize("attack", ["text", "unknown_claim", "cross_item", "missing_item", "unknown_item", "duplicate_item"])

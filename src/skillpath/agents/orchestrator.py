@@ -30,6 +30,7 @@ from functools import partial
 
 import pandas as pd
 from langgraph.graph import END, START, StateGraph
+from langsmith import tracing_context
 
 from skillpath.agents.job_market_agent import job_market_agent
 from skillpath.agents.learning_agent import learning_agent
@@ -40,6 +41,7 @@ from skillpath.agents.state import WorkflowResult, WorkflowState
 from skillpath.agents.tools import CareerTools
 from skillpath.memory import MemoryStore
 from skillpath.profile import Profile
+from skillpath.validation import validate_options
 
 
 def _records(frame: pd.DataFrame | None) -> list[dict]:
@@ -74,19 +76,17 @@ class CareerOrchestrator:
             n_gaps: int = 8, per_skill: int = 3,
             explanation_request: str = "Explain these career recommendations.") -> WorkflowResult:
         """Return structured results/clarifications. Invalid numeric options raise ValueError."""
-        for name, value in (("k", k), ("n_gaps", n_gaps), ("per_skill", per_skill)):
-            if type(value) is not int or value < 1:
-                raise ValueError(f"{name} must be a positive integer")
-        if type(weeks) is not int or not 4 <= weeks <= 8:
-            raise ValueError("weeks must be an integer from 4 through 8")
-        state = self.graph.invoke({
-            "profile": profile, "profile_id": profile_id, "target_role": target_role,
-            "weeks": weeks, "k": k, "n_gaps": n_gaps, "per_skill": per_skill,
-            "status": "pending", "feedback": {}, "jobs": None, "gaps": None,
-            "courses": None, "roadmap": None, "clarifications": [], "warnings": [],
-            "issues": [], "trace": [],
-            "explanation_request": explanation_request, "explanations": None,
-        }, config={"recursion_limit": 8, "callbacks": []})
+        validate_options(k=k, weeks=weeks, n_gaps=n_gaps, per_skill=per_skill)
+        # callbacks=[] alone does not disable environment-enabled external tracing.
+        with tracing_context(enabled=False):
+            state = self.graph.invoke({
+                "profile": profile, "profile_id": profile_id, "target_role": target_role,
+                "weeks": weeks, "k": k, "n_gaps": n_gaps, "per_skill": per_skill,
+                "status": "pending", "feedback": {}, "jobs": None, "gaps": None,
+                "courses": None, "roadmap": None, "clarifications": [], "warnings": [],
+                "issues": [], "trace": [],
+                "explanation_request": explanation_request, "explanations": None,
+            }, config={"recursion_limit": 8, "callbacks": []})
         return WorkflowResult(
             state["status"], state["profile"], _records(state["jobs"]), _records(state["gaps"]),
             _records(state["courses"]), state["roadmap"], state["feedback"],
