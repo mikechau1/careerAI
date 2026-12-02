@@ -1,4 +1,4 @@
-"""M3-02: a bounded, credential-free LangGraph workflow.
+"""M3-02 workflow with M3-03 grounded explanations; credential-free by default.
 
     from skillpath.agents import CareerOrchestrator, CareerTools
     tools = CareerTools(jobs=prepared_hybrid.recommend)
@@ -10,9 +10,10 @@ Alternatively pass profile=Profile(...) without memory. A target_role= override
 is explicit; no role is guessed from a resume headline. Empty skills can be
 extracted by the existing resume parser. Profiles are copied, never auto-saved.
 Memory is opt-in and read-only here; no sessions, messages, or databases are
-created. Each run starts fresh. There is no LLM, checkpointer, retry loop, or
-automatic artifact preparation. The graph is available as .graph for inspection;
-use .run() to initialize all fields and avoid reusing stale state.
+created. Each run starts fresh. Explanations use a deterministic fallback unless
+an explicit provider-enabled Explainer is supplied. There is no checkpointer,
+retry loop, or automatic artifact preparation. The graph is available as .graph
+for inspection; use .run() to initialize all fields and avoid reusing stale state.
 
 completed means the configured tools completed, not that every gap has a course
 or that the user has gaps. partial retains successful upstream outputs when a
@@ -20,6 +21,9 @@ tool fails. clarification_required stops before recommendation calls. failed
 means no usable recommendation/gap results or profile preparation failed.
 Result records preserve M2 columns; roadmap is the existing M3-04 dataclass.
 Raw exception strings and profile/resume text are never included in traces.
+explanation_request scopes the explanation only, not the recommendation workflow.
+Check explanations.status separately: a blocked explanation does not invalidate
+otherwise successful recommendations. Provider failures use the grounded fallback.
 """
 
 from functools import partial
@@ -30,6 +34,8 @@ from langgraph.graph import END, START, StateGraph
 from skillpath.agents.job_market_agent import job_market_agent
 from skillpath.agents.learning_agent import learning_agent
 from skillpath.agents.profile_agent import profile_agent
+from skillpath.agents.explainer import Explainer
+from skillpath.agents.explainer_agent import explainer_agent
 from skillpath.agents.state import WorkflowResult, WorkflowState
 from skillpath.agents.tools import CareerTools
 from skillpath.memory import MemoryStore
@@ -45,23 +51,28 @@ def _records(frame: pd.DataFrame | None) -> list[dict]:
 class CareerOrchestrator:
     """Reusable compiled graph with fresh, isolated state for each invocation."""
 
-    def __init__(self, *, tools: CareerTools | None = None, memory: MemoryStore | None = None):
+    def __init__(self, *, tools: CareerTools | None = None, memory: MemoryStore | None = None,
+                 explainer: Explainer | None = None):
         tools = tools if tools is not None else CareerTools()
         graph = StateGraph(WorkflowState)
         graph.add_node("profile_agent", partial(profile_agent, tools=tools, memory=memory))
         graph.add_node("job_market_agent", partial(job_market_agent, tools=tools, memory=memory))
         graph.add_node("learning_agent", partial(learning_agent, tools=tools))
+        graph.add_node("explainer_agent", partial(explainer_agent, explainer=explainer if explainer is not None else Explainer()))
         graph.add_edge(START, "profile_agent")
         graph.add_conditional_edges("profile_agent", lambda s: "jobs" if s["status"] == "ready" else "stop",
                                     {"jobs": "job_market_agent", "stop": END})
-        graph.add_conditional_edges("job_market_agent", lambda s: "learn" if s["gaps"] is not None else "stop",
-                                    {"learn": "learning_agent", "stop": END})
-        graph.add_edge("learning_agent", END)
+        graph.add_conditional_edges("job_market_agent", lambda s: "learn" if s["gaps"] is not None else
+                                    ("explain" if s["jobs"] is not None else "stop"),
+                                    {"learn": "learning_agent", "explain": "explainer_agent", "stop": END})
+        graph.add_edge("learning_agent", "explainer_agent")
+        graph.add_edge("explainer_agent", END)
         self.graph = graph.compile()
 
     def run(self, profile: Profile | None = None, *, profile_id: str | None = None,
             target_role: str | None = None, weeks: int = 6, k: int = 10,
-            n_gaps: int = 8, per_skill: int = 3) -> WorkflowResult:
+            n_gaps: int = 8, per_skill: int = 3,
+            explanation_request: str = "Explain these career recommendations.") -> WorkflowResult:
         """Return structured results/clarifications. Invalid numeric options raise ValueError."""
         for name, value in (("k", k), ("n_gaps", n_gaps), ("per_skill", per_skill)):
             if type(value) is not int or value < 1:
@@ -74,9 +85,11 @@ class CareerOrchestrator:
             "status": "pending", "feedback": {}, "jobs": None, "gaps": None,
             "courses": None, "roadmap": None, "clarifications": [], "warnings": [],
             "issues": [], "trace": [],
+            "explanation_request": explanation_request, "explanations": None,
         }, config={"recursion_limit": 8, "callbacks": []})
         return WorkflowResult(
             state["status"], state["profile"], _records(state["jobs"]), _records(state["gaps"]),
             _records(state["courses"]), state["roadmap"], state["feedback"],
             tuple(state["clarifications"]), tuple(state["warnings"]), tuple(state["issues"]), tuple(state["trace"]),
+            state["explanations"],
         )

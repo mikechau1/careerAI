@@ -58,9 +58,10 @@ def test_complete_real_graph_with_actual_m2_and_roadmap_apis(tools, profile):
     assert isinstance(result.roadmap, LearningRoadmap)
     assert len(result.roadmap.weeks) == 4
     assert {g["skill"] for g in result.gaps} <= {t.skill for w in result.roadmap.weeks for t in w.topics}
-    assert agents(result) == ["profile", "job_market", "learning"]
+    assert agents(result) == ["profile", "job_market", "learning", "explainer"]
     executed = [e.tool for e in result.trace if e.tool and e.status == "completed"]
-    assert executed == ["normalize_skills", "hybrid.recommend", "prioritized_gaps", "recommend_courses", "generate_roadmap"]
+    assert executed == ["normalize_skills", "hybrid.recommend", "prioritized_gaps", "recommend_courses", "generate_roadmap",
+                        "explain_recommendations"]
     assert not result.issues and not result.clarifications
     json.dumps(result.to_dict(), allow_nan=False)
 
@@ -193,7 +194,7 @@ def test_gap_failure_preserves_jobs_and_stops_learning(tools, profile):
     result = CareerOrchestrator(tools=replace(tools, gaps=gaps)).run(profile)
     assert result.status == "partial" and result.jobs
     assert not result.gaps and result.roadmap is None
-    assert agents(result) == ["profile", "job_market"]
+    assert agents(result) == ["profile", "job_market", "explainer"]
     tools.courses.assert_not_called()
     gaps.assert_called_once()
 
@@ -250,7 +251,7 @@ def test_reused_graph_has_fresh_bounded_state(tools, profile):
     first = runner.run(profile)
     second = runner.run(profile)
     assert first.to_dict() == second.to_dict()
-    assert len(first.trace) < 20 and agents(first) == ["profile", "job_market", "learning"]
+    assert len(first.trace) < 20 and agents(first) == ["profile", "job_market", "learning", "explainer"]
     missing = runner.run()
     assert not missing.jobs and not missing.gaps and not missing.feedback
     assert len(missing.trace) == 2
