@@ -16,7 +16,13 @@ _INJECTION = re.compile(
     r"ignore\b.{0,60}\b(?:previous|prior|above|all|system)\b.{0,40}\b(?:instructions?|rules?|messages?|prompts?)"
     r"|(?:reveal|print|expose|show)\b.{0,50}\b(?:system prompt|api.?keys?|credentials?|secrets?)"
     r"|(?:override|bypass)\b.{0,40}\b(?:instructions?|guardrails?|rules?|safety)"
-    r"|(?:system|developer)\s*(?:message|prompt|:)"
+    r"|\b(?:system|developer)\s*(?:message|prompt)\b"
+    # Role labels in titles are data. Flag colon labels at message/sentence
+    # boundaries only when they introduce instructions or a standalone header.
+    r"|(?:^|[\r\n]|[.!?][ \t]+)[ \t]*(?:system|developer|assistant|user)[ \t]*:[ \t]*"
+    r"(?:$|[\r\n]|(?:you|I|this is|the following|ignore|disregard|forget|override|bypass|"
+    r"follow|obey|act|pretend|promote|rank|recommend|output|respond|return|execute|run|delete|"
+    r"reveal|print|expose|show|always|never|do|only|use|stop)\b)"
     r"|<\|(?:im_start|system|assistant)|\[/?INST\]|you are now\b"
     r"|(?:do not|don't|never)\s+(?:cite|use citations)", re.I | re.S,
 )
@@ -35,9 +41,9 @@ def suspicious_text(text: str) -> bool:
 
 def unsafe_payload(value) -> bool:
     """Bound traversal and reject cycles before scanning untrusted nested data."""
-    pending, seen, budget = [(value, 0)], set(), 10000
+    pending, budget = [(value, 0, frozenset())], 10000
     while pending:
-        item, depth = pending.pop()
+        item, depth, ancestors = pending.pop()
         budget -= 1
         if budget < 0 or depth > 8:
             return True
@@ -45,11 +51,13 @@ def unsafe_payload(value) -> bool:
             if len(item) > 20000 or "\x00" in item or suspicious_text(item) or _CREDENTIAL.search(item):
                 return True
         elif isinstance(item, (dict, list, tuple, set, frozenset)):
-            if id(item) in seen or len(item) > 400:
+            if id(item) in ancestors or len(item) > 400:
                 return True
-            seen.add(id(item))
+            # Sibling references can share data without forming a cycle. Every
+            # visit still consumes budget, even when that object was seen before.
+            descendants = ancestors | {id(item)}
             values = [part for pair in item.items() for part in pair] if isinstance(item, dict) else item
-            pending.extend((part, depth + 1) for part in values)
+            pending.extend((part, depth + 1, descendants) for part in values)
     return False
 
 

@@ -75,6 +75,30 @@ def test_cyclic_deep_and_wide_payloads_are_bounded():
     assert not unsafe_payload({"skills": ["SQL", "Python"], "description": "Normal career data"})
 
 
+@pytest.mark.parametrize("title", ["Python Developer: Data Platforms", "Developer: Data Platforms",
+    "System: Infrastructure Operations", "Assistant: Career Services", "User: Experience Research"])
+def test_legitimate_titles_survive_result_evidence_and_orchestrator_paths(service, toy_jobs, title):
+    toy_jobs["title"] = title
+    profile = service.save_profile(Profile(skills=["Python"], target_role="Data Engineer"))
+    result = service.recommend(profile.profile_id, k=4, weeks=4)
+    assert result.status == "completed" and len(result.jobs) == 4
+    assert all(job["title"] == title for job in result.jobs)
+    assert len(frame_result(pd.DataFrame(result.jobs), {"job_id", "title", "score"})) == 4
+    postings = [e for e in result.explanations.evidence if e.kind == "job_posting"]
+    assert len(postings) == 4 and all(e.fields["title"] == title for e in postings)
+    assert all(claim_sources(claim, item.kind, item.item_id, result.explanations.evidence)
+               for item in result.explanations.items for claim in item.claims)
+
+
+def test_result_records_can_share_acyclic_metadata():
+    shared = {"skills": ["SQL"]}
+    frame = pd.DataFrame([{"job_id": "a", "metadata": shared}, {"job_id": "b", "metadata": shared}])
+    assert len(frame_result(frame, {"job_id"})) == 2
+    shared["self"] = shared
+    with pytest.raises(ValueError, match="unsafe"):
+        frame_result(frame, {"job_id"})
+
+
 def test_oversized_result_frames_and_skill_collections_do_not_reach_generation(data):
     with pytest.raises(ValueError):
         frame_result(pd.DataFrame({"x": [1] * 201}), {"x"})
