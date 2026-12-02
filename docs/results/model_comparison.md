@@ -39,7 +39,37 @@ NDCG@10 by target role:
 3. **3b and 3c are inflated by construction.** Model 3's skill-overlap feature is close to the judge's skill-fit signal, and its role feature *is* the judge's role signal. Their scores show the features work as designed. They are **not** evidence of better recommendations. Don't present 3c's 0.99 as a headline result.
 4. **Recall is low for every model** (≈0.07 at K = 10) because the pool holds about 100–140 relevant jobs per profile. It's only comparable *between* models.
 
-## Before the final report (M4-01)
+## M4-01 update: independent labels and significance
 
-- **Hand-label a sample of the pool.** About 10 jobs per profile, copied into `eval/qrels_manual.csv`, which overrides the heuristic labels. Then re-run the harness and re-tune (`python -m skillpath.recsys.hybrid --tune`). Human labels break the circularity for 3b and 3c.
+**Labels.** 72 pooled jobs (4 per profile) were relabeled in `eval/qrels_manual.csv`, picking jobs where the models disagree and jobs near the judge's relevance threshold. **These are LLM-drafted labels that a person has not reviewed yet** (draft and reasons in `eval/label_draft_llm.csv`). The LLM did not see the heuristic grades. It agreed with the heuristic on only 32 of 72 grades and flipped relevant/not relevant on 18; it rated 71% of the sample relevant against the heuristic's 88%. Rebuild or extend the worksheet with `python -m skillpath.eval.label_candidates`.
+
+NDCG@10, heuristic labels only vs. with the 72 relabeled jobs:
+
+| Model | Heuristic only | With 72 relabeled |
+|---|---:|---:|
+| 1. TF-IDF | 0.735 | 0.727 |
+| 2. Embeddings + ChromaDB | 0.793 | 0.799 |
+| 3a. Hybrid, text only | 0.821 | 0.819 |
+| 3b. Hybrid without role | 0.877 | 0.862 |
+| 3c. Hybrid, all features | 0.991 | 0.976 |
+
+The ranking of the models does not change. 3c drops only slightly and is still near 0.98, so 72 labels are too few to correct its inflation. That needs many more independent labels, or labels from outside the judge's two signals.
+
+**Significance.** Paired per-profile differences in NDCG@10 over the 18 profiles, with a 95% bootstrap confidence interval (5,000 resamples):
+
+| Comparison | Heuristic only | With 72 relabeled | Profiles better / worse |
+|---|---|---|---|
+| Semantic − TF-IDF | +0.058 [−0.011, +0.129] | +0.072 [−0.012, +0.159] | 10 / 7 |
+| Hybrid 3a − Semantic | +0.027 [−0.023, +0.079] | +0.020 [−0.047, +0.084] | 8 / 7 |
+| Hybrid 3a − TF-IDF | +0.085 [+0.018, +0.164] | +0.092 [+0.015, +0.182] | 10 / 2 |
+
+- Only **hybrid 3a over TF-IDF** is clearly better: its interval excludes zero under both label sets.
+- **Semantic over TF-IDF and hybrid over semantic point the right way but are not significant**, because the intervals include zero. Read points 1 and 2 above as a trend, not a proven gain.
+
+**Re-tuning.** `python -m skillpath.recsys.hybrid --tune` grades every job with the heuristic judge and never reads `qrels_manual.csv`, so 72 labels cannot change the weights. `eval/hybrid_weights.json` is unchanged. Tuning on human labels would need a different objective, such as optimizing only over the labeled pool.
+
+## Before the final report
+
+- **Review the 72 LLM-drafted labels** (`eval/label_candidates.md` and `.csv`, column `human_grade`), then run `apply --confirm-llm` again so the changes are recorded. Add more batches with `build --per-profile 10`.
+- **Report the label source honestly.** Until reviewed, call these LLM-judged labels, not human labels.
 - **Expect instability.** 18 profiles is a small set, so per-role numbers rest on 1–2 profiles each.
