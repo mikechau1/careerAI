@@ -134,6 +134,31 @@ scope operations but do not authenticate users. Model/joblib artifacts must come
 from trusted preparation; loading arbitrary pickle-based caches is not safe.
 The Streamlit configuration hides internal exception details from browser users.
 
+**MCP tools (M6-03)**
+
+The job, skill-gap and course recommenders are also exposed as MCP tools
+(`search_jobs`, `skill_gap`, `recommend_courses`):
+
+```bash
+python -m skillpath.mcp_server   # stdio MCP server; needs the same prepared M2 artifacts
+```
+
+The agents can call the recommenders through this server instead of in process:
+
+```python
+from skillpath.agents import CareerOrchestrator
+from skillpath.agents.mcp_tools import McpCareerClient
+
+with McpCareerClient() as client:   # starts the server once and keeps one session open
+    result = CareerOrchestrator(tools=client.career_tools()).run(profile, k=10)
+```
+
+Results match the in-process tools record for record (NaN arrives as null, arrays as
+lists). The server rejects loosely typed numbers (`"5"`, `true`) and applies the same bounds as the app, maps skill
+aliases to canonical names (reporting unknown ones in `ignored_skills`) and returns only
+generic messages for unexpected errors. It receives profile text, so connect it only to
+trusted clients. MCP mode is opt-in: the dashboard still calls the tools in process.
+
 **Run the tests**
 
 ```bash
