@@ -48,7 +48,7 @@ python -m venv .venv
 # Windows:  .venv\Scripts\activate
 # macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # then add your API key
+cp .env.example .env   # optional provider settings; no API key needed for the dashboard
 ```
 
 Download the datasets into `data/raw/` as described in [data/README.md](data/README.md).
@@ -58,6 +58,36 @@ Download the datasets into `data/raw/` as described in [data/README.md](data/REA
 ```bash
 streamlit run src/skillpath/ui/app.py
 ```
+
+The dashboard supports resume extraction (PDF/TXT/Markdown), canonical skills,
+target-role selection, optional experience/degree, and experience/interests/goals
+in the existing profile text field. Save a profile locally or load an existing
+one, then choose **Save and recommend**. Profiles persist in SQLite; results stay
+in the current browser session. Local profile selection is not authentication.
+
+Results show jobs and ranking scores, grounded explanations with evidence IDs,
+a Plotly skill-gap chart, courses with supplied links, and weekly roadmaps.
+Thumbs-up/down feedback is stored by profile; rerun recommendations to apply it.
+Changing profiles or saving edits clears old results. No sample recommendations
+are substituted when real data is missing.
+
+Profile editing, resume extraction, and SQLite storage work without external
+datasets or API credentials. Real recommendations require annotated
+`data/processed/jobs.parquet` and `courses.parquet` (see [data setup](data/README.md)).
+Prepare M2 job artifacts explicitly before a classroom demonstration:
+
+```bash
+python -m skillpath.recsys.tfidf --fit
+python -m skillpath.recsys.semantic --index
+```
+
+Job ranking needs a matching TF-IDF cache, Chroma jobs index, and the configured
+sentence-transformer model. Initial model preparation may require a download.
+The dashboard reports missing artifacts and preserves available partial results.
+Its readiness checks indicate file presence, not index/model compatibility.
+Explanations are deterministic by default; the optional LLM checkbox uses existing
+OpenAI/Azure configuration and falls back safely. Uploaded files are not written
+to disk; saved profile context/extracted text is stored in the ignored local database.
 
 **Run the tests**
 
