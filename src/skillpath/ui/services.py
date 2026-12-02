@@ -61,6 +61,7 @@ class DashboardService:
         self._store = store
         self._runner_factory = runner_factory if runner_factory is not None else CareerOrchestrator
         self._runners = {}
+        self._conversations = None
 
     def _memory(self):
         if self._store is None:
@@ -122,3 +123,13 @@ class DashboardService:
                 self._memory().set_job_feedback(profile_id, job_id, value)
         except Exception as error:
             raise DashboardError("Feedback could not be saved. Check local storage access and try again.") from error
+
+    def conversations(self):
+        """Reuse this dashboard's MemoryStore for persistent conversation services."""
+        try:
+            if self._conversations is None:
+                from skillpath.ui.chat_service import ChatService
+                self._conversations = ChatService(self._memory())
+            return self._conversations
+        except Exception as error:
+            raise DashboardError("Persistent chat could not be initialized. Check local storage access.") from error

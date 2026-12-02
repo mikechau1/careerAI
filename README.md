@@ -89,6 +89,25 @@ Explanations are deterministic by default; the optional LLM checkbox uses existi
 OpenAI/Azure configuration and falls back safely. Uploaded files are not written
 to disk; saved profile context/extracted text is stored in the ignored local database.
 
+The **Career assistant** uses `st.chat_input`/`st.chat_message` and saves conversations
+through the same SQLite MemoryStore. The first message starts a conversation;
+use **New conversation** to reset focus, or **Open conversation** to reload history.
+Ask about current jobs, gaps, courses, roadmap weeks, or the agents/tools used.
+Follow-ups such as "What about the second one?" and "Show its score" use the
+previous structured topic, not factual claims supplied in earlier chat messages.
+
+Chat explains existing LangGraph outputs and reuses M3-03 evidence, including
+provider-assisted claims when already present. It makes no additional provider
+calls, does not run recommendations, and cannot edit profiles or job feedback.
+Use the dashboard controls for those actions. No paid credentials are needed.
+
+Conversations are bound to saved profile/settings/feedback/result fingerprints.
+When that context changes, history stays readable but further replies require
+a new conversation. Recommendation snapshots are not persisted: after restarting
+the app, regenerate results before discussing them. Missing results produce
+guidance instead of fabricated answers. Interrupted writes leave an unanswered
+message that can be explicitly retried; use one writer/tab per conversation.
+
 **Run the tests**
 
 ```bash

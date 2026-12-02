@@ -7,6 +7,7 @@ from skillpath.profile import Profile
 from skillpath.skills.taxonomy import load_taxonomy
 from skillpath.ui.presentation import markdown_text, render_results
 from skillpath.ui.services import DashboardError, DashboardService, artifact_status, profile_from_form, profile_signature
+from skillpath.ui.chat import render_chat
 
 
 def create_service():
@@ -144,3 +145,5 @@ def render_dashboard():
             render_results(result, on_feedback=feedback)
     else:
         st.info("Create or load a profile, then choose Save and recommend to run the real-data pipeline.")
+    render_chat(service, st.session_state["active_profile"], k=k, weeks=weeks, use_llm=use_llm,
+                result=result, result_signature=st.session_state.get("result_signature"))
