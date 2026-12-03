@@ -23,6 +23,7 @@ python-dotenv>=1.0,<2.0
 # UI / visualization
 streamlit>=1.38
 plotly>=5.22
+matplotlib>=3.8                 # static result charts in docs/results (M6-01)
 
 # Data download (scripts/download_data.py)
 kaggle>=1.6

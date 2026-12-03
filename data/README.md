@@ -108,6 +108,17 @@ Once these are built, teammates only need the two small parquet files, not the 6
 - A resume is kept if it's in INFORMATION-TECHNOLOGY and mentions at least 2 core tech skills, or if it's in any other category and mentions at least 6. This catches software people filed under ENGINEERING, CONSULTANT and so on.
 - Breakdown: 90 IT, 20 Engineering, 17 Consultant, 30 other.
 
+**`processed/job_clusters.parquet`** (M6-01): K-means cluster of every job, built from `jobs.parquet`.
+
+```bash
+python -m skillpath.recsys.clusters                       # skill features, k chosen by silhouette (about 3 min)
+python -m skillpath.recsys.clusters --features embedding  # MiniLM vectors instead; needs the Chroma index (M2-02)
+```
+
+- Columns: `job_id`, `cluster`, `cluster_name` (`<id>. <most common role family>: <distinctive skills>`, unique per cluster). Jobs with no technical skills get cluster `-1`, "No technical skills".
+- Also writes `docs/results/job_clusters.md` with the k-selection plot, a PCA map of the clusters, and how well they match the role families (ARI, NMI, purity against its baseline).
+- Tech skill sets overlap heavily, so silhouettes are low and k is partly a modelling choice; the report says so when that's the case. Use `--k` to fix it.
+
 ## Skill taxonomy (`skills.csv`, committed)
 
 347 canonical skills (331 technical, 16 soft) in 18 categories. Every part of the system should go through this file to name skills, so that "k8s", "Kubernetes" and "Red Hat OpenShift" count as the same skill.
