@@ -144,11 +144,14 @@ def test_provider_identifiers_cannot_leak_url_or_contact_shaped_source_ids(data)
     assert result.items[0].item_id == source_id
 
 
-def test_external_tracing_is_disabled_even_when_environment_enables_it(monkeypatch, toy_jobs):
+def test_external_tracing_is_disabled_even_when_environment_enables_it(monkeypatch, toy_jobs, request):
     from langsmith import utils
     import langsmith
     monkeypatch.setenv("LANGSMITH_TRACING", "true")
     monkeypatch.setenv("LANGCHAIN_TRACING_V2", "true")
+    # StructuredTool can cache SDK environment lookups before this test changes them.
+    utils.get_env_var.cache_clear()
+    request.addfinalizer(utils.get_env_var.cache_clear)
     monkeypatch.setattr(langsmith.Client, "create_run", Mock(side_effect=AssertionError("external trace")))
     observed = []
     def jobs(profile, **kwargs):

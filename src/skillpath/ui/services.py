@@ -99,6 +99,13 @@ class DashboardService:
         except Exception as error:
             raise DashboardError("The profile could not be saved. Check local storage access.") from error
 
+    def delete_profile(self, profile_id: str) -> None:
+        try:
+            self._memory().delete_profile(profile_id)
+            self._conversations = None
+        except Exception as error:
+            raise DashboardError("The profile could not be deleted. Reload profiles and check local storage access.") from error
+
     def import_resume(self, data: bytes, filename: str, *, previous: Profile | None = None) -> Profile:
         if not isinstance(data, bytes):
             raise DashboardError("Upload a PDF or UTF-8 text file.")
@@ -130,7 +137,7 @@ class DashboardService:
             raise DashboardError("Resume text could not be extracted. Use an unencrypted PDF of at most 20 pages, "
                                  "or UTF-8 TXT/Markdown within 20,000 characters.") from error
 
-    def recommend(self, profile_id: str, *, k=10, weeks=6, use_llm=False) -> WorkflowResult:
+    def recommend(self, profile_id: str, *, k=10, weeks=6, use_llm=False, request=None) -> WorkflowResult:
         try:
             validate_options(k=k, weeks=weeks)
             if type(use_llm) is not bool:
@@ -138,7 +145,9 @@ class DashboardService:
             if use_llm not in self._runners:
                 self._runners[use_llm] = self._runner_factory(
                     memory=self._memory(), explainer=Explainer.from_env() if use_llm else Explainer())
-            result = self._runners[use_llm].run(profile_id=profile_id, k=k, weeks=weeks)
+            runner = self._runners[use_llm]
+            result = (runner.handle_request(request, profile_id=profile_id, k=k, weeks=weeks)
+                      if request is not None else runner.run(profile_id=profile_id, k=k, weeks=weeks))
             if not isinstance(result, WorkflowResult):
                 raise ValueError("invalid workflow result")
             return result

@@ -8,6 +8,7 @@ from skillpath.skills.taxonomy import load_taxonomy
 from skillpath.ui.presentation import markdown_text, render_results
 from skillpath.ui.services import DashboardError, DashboardService, artifact_status, profile_from_form, profile_signature
 from skillpath.ui.chat import render_chat
+from skillpath.agents.requests import parse_request
 
 
 def create_service():
@@ -28,6 +29,14 @@ def render_dashboard():
     if "dashboard_service" not in st.session_state:
         st.session_state["dashboard_service"] = create_service()
     service = st.session_state["dashboard_service"]
+    if st.session_state.pop("profile_deleted", False):
+        _set_editor(Profile())
+        st.session_state["saved_profile_selection"] = None
+        st.session_state["chat_profile_id"] = None
+        st.session_state["chat_session_id"] = None
+        st.session_state["chat_conversation_selection"] = None
+        st.session_state.pop("chat_unsent", None)
+        st.session_state["resume_upload_generation"] = st.session_state.get("resume_upload_generation", 0) + 1
     if "active_profile" not in st.session_state:
         _set_editor(Profile())
     st.title("SkillPath AI")
@@ -69,7 +78,8 @@ def render_dashboard():
                                  help="Optional. Uses existing provider configuration; falls back to evidence-based explanations on failure.")
 
     with st.expander("Import a resume (optional)"):
-        upload = st.file_uploader("PDF, TXT, or Markdown resume", type=["pdf", "txt", "md"], key="resume_upload")
+        upload = st.file_uploader("PDF, TXT, or Markdown resume", type=["pdf", "txt", "md"],
+                                 key=f"resume_upload_{st.session_state.get('resume_upload_generation', 0)}")
         st.caption("Uploaded files stay in memory. Saving a profile stores its entered/extracted text in local SQLite.")
         if st.button("Extract profile from resume", key="extract_resume", disabled=upload is None):
             try:
@@ -125,6 +135,44 @@ def render_dashboard():
         except DashboardError as error:
             st.error(markdown_text(str(error)))
 
+    with st.sidebar:
+        active_id = st.session_state["active_profile"].profile_id
+        if active_id:
+            with st.expander("Delete local profile"):
+                st.caption("Deletes this saved profile (including extracted resume text), all its conversations, "
+                           "and its job feedback. Other profiles are preserved. Anonymous execution logs are retained. "
+                           "This does not erase backups or SQLite free pages.")
+                confirmed = st.checkbox("Delete this profile and its history", key=f"confirm_delete_{active_id}")
+                if st.button("Delete saved profile", key="delete_profile", disabled=not confirmed):
+                    try:
+                        service.delete_profile(active_id)
+                        st.session_state["profile_deleted"] = True
+                        st.session_state["dashboard_notice"] = "Local profile, conversations, and feedback deleted."
+                        st.rerun()
+                    except DashboardError as error:
+                        st.error(markdown_text(str(error)))
+    with st.expander("Run a career request"):
+        st.caption("Explicitly runs recommendations using the saved profile and current settings. "
+                   "Save profile-form edits first. A role in the command affects this run, not the saved profile. "
+                   "Historical chat only explains results and does not execute commands.")
+        with st.form("career_request_form"):
+            command = st.text_input("Career request", value="recommend jobs", max_chars=2000, key="career_request")
+            execute = st.form_submit_button("Execute career request", disabled=not st.session_state["active_profile"].profile_id)
+        if execute:
+            st.session_state["dashboard_result"] = None
+            st.session_state["result_signature"] = None
+            try:
+                parse_request(command)
+                saved = st.session_state["active_profile"]
+                with st.spinner("Executing the saved profile's career request..."):
+                    result = service.recommend(saved.profile_id, k=k, weeks=weeks, use_llm=use_llm, request=command)
+                st.session_state["dashboard_result"] = result
+                st.session_state["result_signature"] = profile_signature(saved, k=k, weeks=weeks, use_llm=use_llm)
+            except ValueError as error:
+                st.error(markdown_text(str(error)))
+            except DashboardError as error:
+                st.error(markdown_text(str(error)))
+
     def feedback(profile_id, job_id, value):
         try:
             service.set_feedback(profile_id, job_id, value)
@@ -142,6 +190,8 @@ def render_dashboard():
         if signature != st.session_state.get("result_signature"):
             st.info("Recommendation settings changed. Save and recommend to refresh the results.")
         else:
+            if result.profile and result.profile.target_role != st.session_state["active_profile"].target_role:
+                st.text("Current request target role: " + str(result.profile.target_role) + ". Saved profile role is unchanged.")
             render_results(result, on_feedback=feedback)
     else:
         st.info("Create or load a profile, then choose Save and recommend to run the real-data pipeline.")
