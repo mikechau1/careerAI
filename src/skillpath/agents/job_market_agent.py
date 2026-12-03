@@ -1,17 +1,17 @@
 """Read stored feedback and call the existing job and skill-gap tools."""
 
 from skillpath.agents.state import AgentRun, WorkflowState
-from skillpath.agents.tools import CareerTools, frame_result
-from skillpath.memory import MemoryStore
+from skillpath.agents.tools import frame_result
+from skillpath.agents.capabilities import JobMarketTools
 from skillpath.recsys.base import RESULT_COLUMNS
 
 
-def job_market_agent(state: WorkflowState, *, tools: CareerTools, memory: MemoryStore | None) -> dict:
+def job_market_agent(state: WorkflowState, *, tools: JobMarketTools) -> dict:
     run = AgentRun(state, "job_market")
     profile, feedback = state["profile"], {}
     feedback_ok = True
-    if memory is not None and profile.profile_id is not None:
-        feedback = run.call("MemoryStore.get_job_feedback", memory.get_job_feedback, profile.profile_id)
+    if tools.get_job_feedback is not None and profile.profile_id is not None:
+        feedback = run.call("MemoryStore.get_job_feedback", tools.get_job_feedback, profile.profile_id)
         feedback_ok = feedback is not None
     else:
         run.event("MemoryStore.get_job_feedback", "skipped", "No memory store or persisted profile identity supplied.")

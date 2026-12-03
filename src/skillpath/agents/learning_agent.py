@@ -3,11 +3,12 @@
 import pandas as pd
 
 from skillpath.agents.state import AgentRun, WorkflowState
-from skillpath.agents.tools import CareerTools, frame_result, roadmap_result
+from skillpath.agents.tools import frame_result, roadmap_result
+from skillpath.agents.capabilities import LearningTools
 from skillpath.recsys.courses import OUT_COLUMNS
 
 
-def learning_agent(state: WorkflowState, *, tools: CareerTools) -> dict:
+def learning_agent(state: WorkflowState, *, tools: LearningTools) -> dict:
     run = AgentRun(state, "learning")
     gaps, profile = state["gaps"], state["profile"]
     if gaps.empty:
