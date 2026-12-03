@@ -17,8 +17,9 @@ its sessions, all chat messages in those sessions, and its job feedback. Other
 profiles are preserved. On success the current browser's profile editor, upload
 widget, recommendation results, and conversation selection are cleared. A failed
 delete rolls back the complete operation. Other open browser tabs can retain
-previously displayed information until cleared/reloaded; later storage operations
-for a deleted profile are rejected.
+previously displayed information until cleared/reloaded. Old chat/session/feedback
+access is rejected after deletion. Explicitly saving a profile copy retained
+elsewhere can store that information again.
 
 This is logical deletion, not physical erasure of SQLite free pages, OS backups,
 browser copies, or storage-device history. New SQLite files use owner-only file
