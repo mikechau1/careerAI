@@ -70,6 +70,8 @@ def _evidence(row: dict, kind: str, item_id: str, source: str) -> Evidence | Non
     if kind.startswith("job"):
         fields = {key: _text(row.get(key)) for key in ("title", "role_family", "company", "location", "description")}
         fields["skills"] = _skills(row.get("skills_canonical"))
+        if row.get("url") is not None:
+            fields["url"] = _text(row.get("url"))  # passed through safe_url below, like course links
     elif kind.startswith("course"):
         fields = {key: _text(row.get(key)) for key in ("title", "provider", "difficulty", "description", "gap_skill", "match")}
         fields["skills"] = _skills(row.get("skills"))

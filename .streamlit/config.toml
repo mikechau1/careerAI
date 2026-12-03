@@ -3,3 +3,45 @@ maxUploadSize = 5
 
 [client]
 showErrorDetails = false
+
+# Design system: "Minimalism & Swiss Style" (ui-ux-pro-max) - slate/navy with one blue accent.
+# Light and dark variants; viewers switch in the app menu (Settings > Theme), and "System" follows
+# the OS. Fonts are loaded in skillpath/ui/theme.py; "sans-serif" is the fallback.
+[theme]
+font = "sans-serif"
+baseRadius = "medium"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#0369A1"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F7"
+textColor = "#0F172A"
+linkColor = "#0369A1"
+borderColor = "#E2E8F0"
+chartCategoricalColors = ["#0369A1", "#B45309", "#15803D", "#7C3AED", "#475569"]
+
+[theme.light.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+primaryColor = "#38BDF8"
+borderColor = "#334155"
+
+# Dark: deep navy surfaces. primaryColor stays #0369A1 because Streamlit puts white text on primary
+# buttons (5.9:1; a lighter sky-400 would give 2.1:1); links use the lighter #7DD3FC instead.
+[theme.dark]
+primaryColor = "#0369A1"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#1A2436"
+textColor = "#E2E8F0"
+linkColor = "#7DD3FC"
+borderColor = "#26324A"
+chartCategoricalColors = ["#38BDF8", "#F59E0B", "#4ADE80", "#A78BFA", "#94A3B8"]
+
+[theme.dark.sidebar]
+backgroundColor = "#020617"
+secondaryBackgroundColor = "#111827"
+textColor = "#E2E8F0"
+primaryColor = "#38BDF8"
+borderColor = "#1E293B"

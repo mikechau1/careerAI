@@ -1,0 +1,87 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 4042 >>
+stream
+BT /F2 20.0 Tf 1 0 0 1 54.0 738.0 Tm (Jordan Rivera | Data Engineer) Tj ET
+BT /F1 9.0 Tf 1 0 0 1 54.0 720.0 Tm (San Jose, CA  ∑  jordan.rivera@example.com  ∑  \(555\) 010-0142  ∑  Sample resume \(fictional person\)) Tj ET
+BT /F2 11.0 Tf 1 0 0 1 54.0 698.0 Tm (SUMMARY) Tj ET
+0.75 0.79 0.84 RG 0.6 w 54 693.0 m 558 693.0 l S 0 0 0 RG
+BT /F1 10.0 Tf 1 0 0 1 54.0 679.0 Tm (Data analyst with 3+ years of experience building SQL and Python ETL scripts, data models, and) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 54.0 666.0 Tm (dashboards in a healthcare analytics team. Moving into data engineering: I want to own reliable) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 54.0 653.0 Tm (batch and streaming pipelines on the cloud.) Tj ET
+BT /F2 11.0 Tf 1 0 0 1 54.0 632.0 Tm (SKILLS) Tj ET
+0.75 0.79 0.84 RG 0.6 w 54 627.0 m 558 627.0 l S 0 0 0 RG
+BT /F2 10.0 Tf 1 0 0 1 54.0 613.0 Tm (Languages:) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 138.0 613.0 Tm (Python, SQL, Bash) Tj ET
+BT /F2 10.0 Tf 1 0 0 1 54.0 600.0 Tm (Data:) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 138.0 600.0 Tm (pandas, NumPy, PostgreSQL, ETL, data modeling, Tableau, Power BI, Microsoft Excel,) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 138.0 587.0 Tm (statistics) Tj ET
+BT /F2 10.0 Tf 1 0 0 1 54.0 574.0 Tm (Cloud & tools:) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 138.0 574.0 Tm (AWS \(Amazon S3, AWS Lambda\), Docker, Git, Jupyter, REST APIs) Tj ET
+BT /F2 11.0 Tf 1 0 0 1 54.0 553.0 Tm (EXPERIENCE) Tj ET
+0.75 0.79 0.84 RG 0.6 w 54 548.0 m 558 548.0 l S 0 0 0 RG
+BT /F2 10.0 Tf 1 0 0 1 54.0 534.0 Tm (Data Analyst, Brightline Health Analytics  ó  San Jose, CA) Tj ET
+BT /F1 9.5 Tf 1 0 0 1 472.5 534.0 Tm (06/2023 to Present) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 520.0 Tm (ï  Built Python and SQL ETL scripts that load about 1M claims records a day into PostgreSQL, with) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 507.0 Tm (    data quality checks that cut reporting errors by 30%.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 494.0 Tm (ï  Designed a dimensional data model and Tableau dashboards used weekly by 40 operations) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 481.0 Tm (    managers.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 468.0 Tm (ï  Automated monthly reporting with AWS Lambda and Amazon S3, saving about 10 hours of manual) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 455.0 Tm (    work a week.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 442.0 Tm (ï  Containerized analysis jobs with Docker and introduced Git-based code reviews for the team.) Tj ET
+BT /F2 10.0 Tf 1 0 0 1 54.0 429.0 Tm (Business Intelligence Intern, Orchard Retail Group  ó  Fremont, CA) Tj ET
+BT /F1 9.5 Tf 1 0 0 1 505.8 429.0 Tm (2022 - 2023) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 415.0 Tm (ï  Built Power BI dashboards and SQL queries for store sales; analyzed A/B tests for email) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 402.0 Tm (    campaigns.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 389.0 Tm (ï  Maintained Microsoft Excel forecasting models and documented data definitions for the BI team.) Tj ET
+BT /F2 11.0 Tf 1 0 0 1 54.0 368.0 Tm (PROJECTS) Tj ET
+0.75 0.79 0.84 RG 0.6 w 54 363.0 m 558 363.0 l S 0 0 0 RG
+BT /F2 10.0 Tf 1 0 0 1 54.0 349.0 Tm (NYC Taxi Trips Pipeline \(course project\)) Tj ET
+BT /F1 9.5 Tf 1 0 0 1 539.0 349.0 Tm (2025) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 335.0 Tm (ï  End-to-end batch pipeline in Python and pandas loading public trip data into PostgreSQL, with) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 62.0 322.0 Tm (    a Jupyter analysis and a Tableau dashboard of demand by hour and borough.) Tj ET
+BT /F2 11.0 Tf 1 0 0 1 54.0 301.0 Tm (EDUCATION) Tj ET
+0.75 0.79 0.84 RG 0.6 w 54 296.0 m 558 296.0 l S 0 0 0 RG
+BT /F2 10.0 Tf 1 0 0 1 54.0 282.0 Tm (M.S. Computer Engineering, San JosÈ State University) Tj ET
+BT /F1 9.5 Tf 1 0 0 1 496.2 282.0 Tm (Expected 2027) Tj ET
+BT /F2 10.0 Tf 1 0 0 1 54.0 268.0 Tm (B.S. Statistics, University of California, Davis) Tj ET
+BT /F1 9.5 Tf 1 0 0 1 539.0 268.0 Tm (2022) Tj ET
+BT /F2 11.0 Tf 1 0 0 1 54.0 246.0 Tm (CERTIFICATIONS) Tj ET
+0.75 0.79 0.84 RG 0.6 w 54 241.0 m 558 241.0 l S 0 0 0 RG
+BT /F1 10.0 Tf 1 0 0 1 54.0 227.0 Tm (AWS Certified Cloud Practitioner \(2024\)) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Title (Sample resume - Jordan Rivera \(fictional\)) /Producer (SkillPath sample generator) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000004351 00000 n 
+0000004448 00000 n 
+0000004550 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+4663
+%%EOF
