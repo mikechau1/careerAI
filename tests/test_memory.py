@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
@@ -188,7 +189,9 @@ class MemoryTests(unittest.TestCase):
     def test_database_constraints_reject_invalid_ownership_and_feedback(self):
         pid = self.profile.profile_id
         session = self.store.create_session(pid)
-        with sqlite3.connect(self.path) as connection:
+        # closing(): sqlite3's own context manager commits but does not close, and Windows
+        # can't delete the temp database while a connection is still open
+        with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("PRAGMA foreign_keys = ON")
             with self.assertRaises(sqlite3.IntegrityError):
                 connection.execute(
@@ -206,7 +209,7 @@ class MemoryTests(unittest.TestCase):
     def test_failed_write_rolls_back_and_next_connection_remains_usable(self):
         pid = self.profile.profile_id
         self.store.set_job_feedback(pid, "j1", 1)
-        with sqlite3.connect(self.path) as connection:
+        with closing(sqlite3.connect(self.path)) as connection, connection:
             # FAIL leaves the update pending: the store must roll it back.
             connection.execute("""
                 CREATE TRIGGER reject_feedback AFTER UPDATE ON job_feedback
