@@ -1,5 +1,6 @@
 """M6-03: the MCP server tools and the agents calling them over MCP, on fixtures."""
 
+import os
 import sys
 import threading
 import time
@@ -169,7 +170,7 @@ def test_unsafe_tool_output_is_rejected():
 
 # --- transport and lifecycle --------------------------------------------------------
 def test_stdio_server_end_to_end():
-    params = StdioServerParameters(command=sys.executable, args=[str(FIXTURE_SERVER)])
+    params = StdioServerParameters(command=sys.executable, args=[str(FIXTURE_SERVER)], env=dict(os.environ))
     with McpCareerClient(params, call_timeout=60) as c:
         assert c.tool_names() == ["recommend_courses", "search_jobs", "skill_gap"]
         tools = c.career_tools()
@@ -212,7 +213,7 @@ def _raises(function, *args):
 
 
 def _slow_stdio_client():
-    params = StdioServerParameters(command=sys.executable, args=[str(FIXTURE_SERVER), "--slow"])
+    params = StdioServerParameters(command=sys.executable, args=[str(FIXTURE_SERVER), "--slow"], env=dict(os.environ))
     return McpCareerClient(params, call_timeout=600, start_timeout=30)  # long: only close() may end the call
 
 
