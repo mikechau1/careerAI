@@ -1,0 +1,4 @@
+# Never rewrite line endings in binary files (a PDF's xref offsets break if CRLF is inserted)
+*.pdf binary
+*.png binary
+*.jpg binary

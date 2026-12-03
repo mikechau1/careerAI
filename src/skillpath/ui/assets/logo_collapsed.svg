@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="40" viewBox="0 0 196 40" role="img" aria-label="SkillPath AI">
+  <!-- Shown in the page header when the sidebar is collapsed. The navy pill keeps the white
+       wordmark readable on both the light (#F8FAFC) and dark (#0B1120) page backgrounds. -->
+  <rect x="0.5" y="0.5" width="195" height="39" rx="11" fill="#0F172A" stroke="#334155"/>
+  <rect x="5" y="5" width="30" height="30" rx="8" fill="#0369A1"/>
+  <path d="M11 25l6-6 4.5 4.5 7-7" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 16.5h5.5v5.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="26" font-family="Fira Sans, Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">SkillPath AI</text>
+</svg>

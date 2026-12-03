@@ -1,0 +1,33 @@
+Jordan Rivera | Data Engineer
+San Jose, CA  ·  jordan.rivera@example.com  ·  (555) 010-0142  ·  Sample resume (fictional person)
+
+SUMMARY
+Data analyst with 3+ years of experience building SQL and Python ETL scripts, data models, and
+dashboards in a healthcare analytics team. Moving into data engineering: I want to own reliable
+batch and streaming pipelines on the cloud.
+
+SKILLS
+Languages: Python, SQL, Bash
+Data: pandas, NumPy, PostgreSQL, ETL, data modeling, Tableau, Power BI, Microsoft Excel, statistics
+Cloud & tools: AWS (Amazon S3, AWS Lambda), Docker, Git, Jupyter, REST APIs
+
+EXPERIENCE
+Data Analyst, Brightline Health Analytics  —  San Jose, CA    06/2023 to Present
+- Built Python and SQL ETL scripts that load about 1M claims records a day into PostgreSQL, with data quality checks that cut reporting errors by 30%.
+- Designed a dimensional data model and Tableau dashboards used weekly by 40 operations managers.
+- Automated monthly reporting with AWS Lambda and Amazon S3, saving about 10 hours of manual work a week.
+- Containerized analysis jobs with Docker and introduced Git-based code reviews for the team.
+Business Intelligence Intern, Orchard Retail Group  —  Fremont, CA    2022 - 2023
+- Built Power BI dashboards and SQL queries for store sales; analyzed A/B tests for email campaigns.
+- Maintained Microsoft Excel forecasting models and documented data definitions for the BI team.
+
+PROJECTS
+NYC Taxi Trips Pipeline (course project)    2025
+- End-to-end batch pipeline in Python and pandas loading public trip data into PostgreSQL, with a Jupyter analysis and a Tableau dashboard of demand by hour and borough.
+
+EDUCATION
+M.S. Computer Engineering, San José State University    Expected 2027
+B.S. Statistics, University of California, Davis    2022
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner (2024)

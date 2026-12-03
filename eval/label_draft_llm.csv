@@ -1,0 +1,73 @@
+profile_id,job_id,llm_grade,llm_reason
+resume-36856210,eb0402f3cab2,2,정보보증(IA) 경력자에게 현실적인 이직처. 목표 직군(IT/시스템)과는 거리가 있음
+resume-36856210,31696cb08c87,2,위와 같은 공고(중복 게시). 위험평가 경험이 맞음
+resume-36856210,65e7de3a6e10,3,서버·AD·백업 운영 중심의 IT 엔지니어. 경력과 맞음
+resume-36856210,e25c8cfae8c4,2,IT 스페셜리스트·정책 업무. 군 헬프데스크 중심이라 27년 경력에 비해 낮은 수준
+resume-33241454,482e09ccdb61,0,식품 품질관리(HACCP) 감독직. IT 직무가 아님
+resume-33241454,50e2c93c6feb,1,군 입대를 전제로 한 모집 공고. 일반 IT 채용이 아님
+resume-33241454,59560c8d11a7,3,군 훈련 지원 IT 스페셜리스트(보안 인가 필요). 군 IT 경력·인가와 맞음
+resume-33241454,a852147b2a91,2,제조업 IT 운영 직무. 직군은 맞으나 VMware·M365 등 부족한 스킬이 많음
+resume-18187364,865d44ee562a,1,TS/SCI 폴리그래프 필요한 시스템 엔지니어. 직군이 다르고 인가 요건이 높음
+resume-18187364,a21a2fd57c38,0,채용박람회 홍보 글이라 실제 직무 정보가 없음. 24년차 보안 담당자에게 낮은 수준
+resume-18187364,16ca5997c4a4,3,IT 보안 위험 관리 매니저. 위험평가·CISSP·컴플라이언스가 정확히 맞음
+resume-18187364,1c3c810b0561,1,Oracle DBA는 경력(OCP)과 맞지만 목표 직군(보안)이 아님
+resume-83816738,3700898ff68d,1,Staff급 iOS 엔지니어로 팀을 이끄는 자리. QA 목표와 직급 모두 안 맞음
+resume-83816738,3aa0118da008,2,Java/React 시니어 개발자. 스킬은 잘 맞으나 QA가 아니고 직급이 높음
+resume-83816738,48eee36f3f96,2,Java·Angular 풀스택. 스킬은 맞지만 QA가 아닌 개발 직무
+resume-83816738,9aa90cbff594,1,Lead급 개발자. 직군과 직급 모두 맞지 않음
+resume-20824105,e615212067bc,1,농업 회사 IT 매니저. 관리자급이라 인턴 경력과 안 맞고 클라우드도 아님
+resume-20824105,61d794098a14,1,시니어 네트워크 엔지니어(TS/SCI 폴리 필요). 네트워크 스킬은 맞으나 직급·인가 불일치
+resume-20824105,7671cd446ddb,1,시니어 네트워크 시스템 엔지니어. 스킬은 맞지만 직급이 높고 클라우드가 아님
+resume-20824105,8e11e30c24b3,2,네트워크 엔지니어(계약). 스킬은 거의 맞으나 클라우드/DevOps는 아님
+resume-16186411,0418997f6cf6,1,".NET 리드, 10년 경력 요구. 스킬은 맞지만 2년 경력자에게 직급 불일치"
+resume-16186411,5585d1aba333,1,Angular 10년 등 고경력 요구. 직급 불일치
+resume-16186411,809fe8d5376e,2,C#/.NET MVC 프로그래머 애널리스트(레벨 4). 스킬은 맞고 직급은 다소 높음
+resume-16186411,c3911cbaa13d,3,.NET/C#/SQL 개발자. 스킬·직급 모두 맞음
+resume-12763627,beb363c5dd8f,2,대학 DB 웹 개발자. 직군은 맞고 스킬 일치는 적지만 경력과 관련됨
+resume-12763627,cdfa6a791b5a,3,ASP.NET·SQL Server·jQuery 풀스택. 이력서와 거의 같음(AWS는 추가)
+resume-12763627,2d5827bbdb11,2,웹·소프트웨어 개발자(레벨 I-III). 스킬은 맞으나 제조사 내부 개발이라 범위가 넓음
+resume-12763627,4a88a69d211c,3,시니어 C#/ASP.NET 웹 개발자. 경력과 정확히 일치
+resume-28790806,05fffb8e1c87,3,Teradata·DataStage 개발자. 경력과 직접 일치
+resume-28790806,0f85f161a0f9,3,"데이터 웨어하우스 데이터 엔지니어 업무(ETL, Oracle). 직급명은 Developer I이나 업무가 맞음"
+resume-28790806,953fcc184756,2,ETL 개발자이지만 본문은 애플리케이션 지원 중심. 직군 일부만 맞음
+resume-28790806,d984b12c1952,1,데이터 엔지니어이나 Python/AWS 중심. 경력이 DataStage라 스킬 불일치가 큼
+resume-18448085,579ace446f89,2,데이터 사이언스용 Python 개발자. 스킬은 맞지만 분석가가 아님
+resume-18448085,f0e49d26a564,2,"예측 모델링 개발자(AWS, ML). 인접 직군이고 스킬 상당수 일치"
+resume-18448085,6e157772e1c1,3,시니어 데이터 애널리스트. 직군·스킬 모두 일치
+resume-18448085,b99c74101462,2,시니어 데이터 사이언티스트. 인접 직군이고 스킬이 맞으나 ML 요구가 부족
+resume-82246962,51647f4ccf8e,1,데이터센터 네트워크 엔지니어. 테스트 엔지니어 목표와 맞지 않음
+resume-82246962,d312a6acc0fb,1,네트워크 지원 기술자(헬프데스크). 테스트 직무가 아님
+resume-82246962,97c9ccb3ee08,1,테스트 엔지니어이나 Cypress/Playwright/TypeScript 중심. 하드웨어 테스트 경력과 스킬 불일치
+resume-82246962,a66aa79fa4a1,3,하드웨어(출입 제어) 테스트 엔지니어. 전자·임베디드 테스트 경력과 맞음
+persona-mle-junior,46ce4d63271c,1,"데이터 사이언티스트, 10년 이상 경력 필수. 신입에게 직급 불일치"
+persona-mle-junior,85a90f3c5285,1,시니어 직급에 프랑스어 필수. 신입에게 맞지 않음
+persona-mle-junior,e603c60707be,1,10년 이상 경력 요구. 스킬은 맞지만 신입에게 불일치
+persona-mle-junior,7019f55f2906,3,"GenAI 엔지니어(LangChain, PyTorch, 벡터DB). 스킬과 직군 일치"
+persona-mle-senior,d502dd9e0103,3,시니어 ML 엔지니어. ML·Spark·XGBoost가 맞음
+persona-mle-senior,42e01031090e,3,시니어 ML 엔지니어. PyTorch·TensorFlow·CI/CD가 맞음
+persona-mle-senior,8b57e709dfc4,2,ML을 지원하는 시니어 데이터 엔지니어. MLOps 스킬은 맞으나 직군이 데이터 엔지니어링
+persona-mle-senior,c4f0ef73788c,3,시니어 ML 엔지니어. MLOps·Docker·Kubernetes가 맞음
+persona-ds,43db6ad29246,2,데이터 사이언티스트이나 연방 정부 프로젝트라 자격 요건이 불확실하고 스킬 일부만 일치
+persona-ds,e7299f484f55,2,"6년 이상 시니어, 광고 도메인·AWS 요구. 직군은 맞고 직급이 높음"
+persona-ds,f661c6fd4f8e,2,AI 생산성 플랫폼 시니어 DS. 스킬은 맞고 직급이 높음
+persona-ds,1815a3452822,3,데이터 사이언티스트. Python 스택·통계·SQL이 정확히 맞음
+persona-de,01a97839bf15,2,직함은 데이터 사이언티스트이나 업무는 웨어하우스 지표·대시보드. 스킬은 맞고 직군은 일부만 맞음
+persona-de,4cdad31e99cb,3,데이터 엔지니어. 파이프라인·웨어하우스 업무가 맞음
+persona-de,0b30c9aaa459,2,시니어 데이터 엔지니어(10년 이상). 스킬은 맞고 직급이 높음
+persona-de,367a3917695b,3,dbt·Snowflake 중심 시니어 데이터 엔지니어. 핵심 스킬이 정확히 맞음
+persona-da,b20297f155c1,2,"Data Analyst III, 통계·A/B 테스트 중심. 직군은 맞으나 통계 스킬이 부족"
+persona-da,7d46d939d6e2,3,데이터 애널리스트. SQL·Tableau·BI가 맞음
+persona-da,bda48fcc34cb,3,시니어 애널리스트. 리포팅·BI·Power BI가 맞음
+persona-da,bee37834a13f,3,시니어 애널리스트. 요구 스킬이 모두 일치
+persona-devops,2e18b730af99,3,시니어 DevSecOps. AWS·Terraform·Kubernetes가 정확히 맞음
+persona-devops,366eca5dcdcd,1,직무가 소프트웨어 개발자. Kubernetes 등 스킬은 겹치나 DevOps가 아님
+persona-devops,f001d1f5bf4d,3,시니어 DevOps. Kubernetes·AWS·Terraform이 맞음
+persona-devops,7ed50ec58de4,3,DevOps 엔지니어. Docker·Kubernetes·Ansible이 맞음
+persona-sec,7bf6357d6d57,3,시니어 SIEM 분석가. Splunk·SIEM·침해대응이 정확히 맞음
+persona-sec,767ef58ca535,2,SOC 분석가이나 영국 국적자만 지원 가능. 직무는 맞음
+persona-sec,8326eafe01ed,3,보안 분석가. IAM·Splunk/SIEM·IDS 도구 운영이 맞음
+persona-sec,d95c231c843d,2,"정보보안 분석가. IAM 도구(Okta, CyberArk) 중심이라 SIEM 경력과 일부만 맞음"
+persona-frontend,c90ccaf3aa3d,2,시니어 SW 엔지니어(연방 프로젝트). React는 맞으나 풀스택 요구와 직급이 높음
+persona-frontend,e9b86e34a80f,1,"6~8년, Java·Spring 중심 풀스택. 프론트엔드 3년차에게 불일치"
+persona-frontend,a1f4602479ba,3,프론트엔드(React) 엔지니어. 스택이 정확히 맞음
+persona-frontend,de40814cb984,3,React 개발자. 요구 스킬이 모두 일치
