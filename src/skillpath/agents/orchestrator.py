@@ -32,6 +32,8 @@ from skillpath.agents.learning_agent import learning_agent
 from skillpath.agents.profile_agent import profile_agent
 from skillpath.agents.state import WorkflowResult, WorkflowState
 from skillpath.agents.tools import CareerTools
+from skillpath.agents.requests import parse_request
+from skillpath.agents.specialists import specialist_tools
 from skillpath.memory import MemoryStore
 from skillpath.profile import Profile
 
@@ -48,9 +50,9 @@ class CareerOrchestrator:
     def __init__(self, *, tools: CareerTools | None = None, memory: MemoryStore | None = None):
         tools = tools if tools is not None else CareerTools()
         graph = StateGraph(WorkflowState)
-        graph.add_node("profile_agent", partial(profile_agent, tools=tools, memory=memory))
-        graph.add_node("job_market_agent", partial(job_market_agent, tools=tools, memory=memory))
-        graph.add_node("learning_agent", partial(learning_agent, tools=tools))
+        self.agent_tools = specialist_tools(tools, memory)
+        for name, tool in self.agent_tools.items():
+            graph.add_node(name, lambda state, specialist=tool: specialist.invoke({"state": state}))
         graph.add_edge(START, "profile_agent")
         graph.add_conditional_edges("profile_agent", lambda s: "jobs" if s["status"] == "ready" else "stop",
                                     {"jobs": "job_market_agent", "stop": END})
@@ -58,6 +60,23 @@ class CareerOrchestrator:
                                     {"learn": "learning_agent", "stop": END})
         graph.add_edge("learning_agent", END)
         self.graph = graph.compile()
+
+    def handle_request(self, request: str, profile: Profile | None = None, *, profile_id: str | None = None,
+                       target_role: str | None = None, weeks: int = 6, k: int = 10,
+                       n_gaps: int = 8, per_skill: int = 3) -> WorkflowResult:
+        """Explicitly execute a supported command through the existing complete workflow.
+
+        Identity and profile inputs are supplied by the caller, never inferred from
+        request text. An explicit role in the request affects this run only.
+        Historical chat remains an explanation-only consumer of existing results.
+        """
+        command = parse_request(request)
+        if profile is None and profile_id is None:
+            raise ValueError("Supply a Profile or an explicit saved profile ID.")
+        if command.target_role and target_role and command.target_role != target_role:
+            raise ValueError("The requested role conflicts with the explicit target role.")
+        return self.run(profile, profile_id=profile_id, target_role=command.target_role or target_role,
+                        weeks=weeks, k=k, n_gaps=n_gaps, per_skill=per_skill)
 
     def run(self, profile: Profile | None = None, *, profile_id: str | None = None,
             target_role: str | None = None, weeks: int = 6, k: int = 10,
