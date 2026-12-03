@@ -251,6 +251,39 @@ def test_app_save_load_and_clear_profiles_across_reruns(service):
     assert app.text_area(key="edit_context").value == saved.text
 
 
+def test_app_deletes_a_profile_picked_in_the_dropdown_without_loading_it(service):
+    kept = service.save_profile(Profile(skills=["Python"], title="Kept profile", target_role="Data Engineer"))
+    doomed = service.save_profile(Profile(skills=["SQL"], title="Old profile", target_role="Data Analyst"))
+    app = AppTest.from_file(str(APP), default_timeout=15).run()
+    app.selectbox(key="saved_profile_selection").select(kept.profile_id).run()
+    app = click(app, "Load profile")
+    assert app.multiselect(key="edit_skills").value == ["Python"]
+
+    # Pick another profile but don't load it: it can still be deleted, and the open profile stays.
+    app.selectbox(key="saved_profile_selection").select(doomed.profile_id).run()
+    assert "Delete a profile" in [e.label for e in app.sidebar.expander]
+    assert next(b for b in app.button if b.key == "delete_profile").disabled  # needs the confirm box first
+    app.checkbox(key=f"confirm_delete_{doomed.profile_id}").check().run()
+    app = click(app, "Delete saved profile")
+    assert not app.exception
+    assert [p.profile_id for p in service.list_profiles()] == [kept.profile_id]
+    assert app.selectbox(key="saved_profile_selection").value is None
+    assert app.multiselect(key="edit_skills").value == ["Python"]
+    assert any("Deleted Old profile" in s.value for s in app.success)
+
+
+def test_app_deleting_the_open_profile_clears_the_editor(service):
+    app = click(fill_profile(AppTest.from_file(str(APP), default_timeout=15).run()), "Save profile")
+    saved = service.list_profiles()[0]
+    app.run()
+    app.checkbox(key=f"confirm_delete_{saved.profile_id}").check().run()
+    app = click(app, "Delete saved profile")
+    assert not app.exception
+    assert service.list_profiles() == []
+    assert app.multiselect(key="edit_skills").value == []
+    assert "Delete a profile" not in [e.label for e in app.sidebar.expander]
+
+
 def test_app_runs_actual_agents_renders_all_sections_and_saves_feedback(service):
     app = fill_profile(AppTest.from_file(str(APP), default_timeout=15).run())
     app = click(app, "Save and recommend")
