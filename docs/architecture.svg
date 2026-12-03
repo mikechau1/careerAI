@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38BDF8"/></marker><marker id="head-rev" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#38BDF8"/></marker></defs>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0B1120" stroke="#0B1120" stroke-width="1.5"/>
+<text x="40" y="62" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="38" fill="#E2E8F0" font-weight="800" text-anchor="start">SkillPath AI · System architecture</text>
+<text x="40" y="98" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#9AA5B8" font-weight="400" text-anchor="start">Agentic hybrid recommender: ranks 47k tech jobs for a profile, finds skill gaps, and plans how to close them</text>
+<rect x="40" y="130" width="400" height="620" rx="18" fill="#0F1729" stroke="#26324A" stroke-width="1.5"/>
+<text x="62" y="164" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="21" fill="#38BDF8" font-weight="700" text-anchor="start">1  Interfaces</text>
+<rect x="60" y="180" width="360" height="250" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="78" y="212" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Streamlit web app</text>
+<text x="78" y="240" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">Profile: form, sample profiles,</text>
+<text x="100" y="262" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">resume import (PDF / TXT)</text>
+<text x="78" y="284" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">Matches: ranked jobs, skill gaps,</text>
+<text x="100" y="306" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">courses, weekly roadmap</text>
+<text x="78" y="328" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">Thumbs up / down feedback</text>
+<text x="78" y="350" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">Light and dark themes</text>
+<rect x="60" y="450" width="360" height="140" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="78" y="482" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Career assistant chat</text>
+<text x="78" y="510" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Answers from the latest results,</text>
+<text x="78" y="532" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">with evidence citations.</text>
+<text x="78" y="554" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">No LLM call, cannot run actions.</text>
+<rect x="60" y="610" width="360" height="120" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="78" y="642" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">MCP server</text>
+<text x="78" y="670" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">For external AI clients (Claude, etc.):</text>
+<text x="78" y="692" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">search_jobs · skill_gap · recommend_courses</text>
+<rect x="480" y="130" width="760" height="620" rx="18" fill="#0F1729" stroke="#26324A" stroke-width="1.5"/>
+<text x="502" y="164" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="21" fill="#38BDF8" font-weight="700" text-anchor="start">2  Agentic workflow  ·  LangGraph orchestrator</text>
+<rect x="505" y="185" width="470" height="96" rx="12" fill="#0C2740" stroke="#0284C7" stroke-width="2"/>
+<circle cx="539" cy="233.0" r="17" fill="#0284C7"/>
+<text x="539" y="239.0" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="17" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="571" y="219" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Profile agent</text>
+<text x="571" y="243" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Parses the resume, maps skills to a</text>
+<text x="571" y="264" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">347-skill taxonomy, validates the profile</text>
+<rect x="505" y="315" width="470" height="96" rx="12" fill="#0C2740" stroke="#0284C7" stroke-width="2"/>
+<circle cx="539" cy="363.0" r="17" fill="#0284C7"/>
+<text x="539" y="369.0" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="17" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="571" y="349" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Job market agent</text>
+<text x="571" y="373" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Hybrid job ranking + skill gaps;</text>
+<text x="571" y="394" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">reads the user&#x27;s saved feedback</text>
+<rect x="505" y="445" width="470" height="96" rx="12" fill="#0C2740" stroke="#0284C7" stroke-width="2"/>
+<circle cx="539" cy="493.0" r="17" fill="#0284C7"/>
+<text x="539" y="499.0" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="17" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="571" y="479" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Learning agent</text>
+<text x="571" y="503" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Courses for each gap, then a</text>
+<text x="571" y="524" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">week-by-week learning roadmap</text>
+<rect x="505" y="575" width="470" height="96" rx="12" fill="#0C2740" stroke="#0284C7" stroke-width="2"/>
+<circle cx="539" cy="623.0" r="17" fill="#0284C7"/>
+<text x="539" y="629.0" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="17" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="571" y="609" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Explainer agent</text>
+<text x="571" y="633" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Grounded claims, each with evidence IDs;</text>
+<text x="571" y="654" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">guardrails on every request</text>
+<path d="M740.0,281 L740.0,313" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<path d="M740.0,411 L740.0,443" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<path d="M740.0,541 L740.0,573" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<text x="754.0" y="302" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start" font-style="italic">stops if the profile is incomplete</text>
+<text x="754.0" y="432" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start" font-style="italic">no gaps: skips straight to the explainer</text>
+<text x="754.0" y="562" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start" font-style="italic">results + evidence</text>
+<text x="505" y="712" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Each agent is a tool node with its own scoped tool set (least privilege).</text>
+<text x="505" y="734" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Agents never touch the database or other agents&#x27; tools directly.</text>
+<rect x="995" y="185" width="225" height="196" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1013" y="217" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Guardrails</text>
+<text x="1013" y="245" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Block off-topic,</text>
+<text x="1013" y="267" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">prompt-injection and</text>
+<text x="1013" y="289" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">&quot;guarantee&quot; requests;</text>
+<text x="1013" y="311" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">poisoned job records</text>
+<text x="1013" y="333" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">are excluded</text>
+<rect x="995" y="400" width="225" height="150" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1013" y="432" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Privacy</text>
+<text x="1013" y="460" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Data stays local</text>
+<text x="1013" y="482" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">(SQLite); PII removed</text>
+<text x="1013" y="504" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">before any LLM call;</text>
+<text x="1013" y="526" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">profiles deletable</text>
+<rect x="995" y="570" width="225" height="160" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1013" y="602" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Optional LLM</text>
+<text x="1013" y="630" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">OpenAI / Azure.</text>
+<text x="1013" y="652" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Only re-orders approved</text>
+<text x="1013" y="674" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">claims; never sees the</text>
+<text x="1013" y="696" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">resume. Falls back if</text>
+<text x="1013" y="718" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">it fails.</text>
+<path d="M975,623 L995,640" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-dasharray="7 6" marker-end="url(#head)"/>
+<rect x="1280" y="130" width="600" height="620" rx="18" fill="#0F1729" stroke="#26324A" stroke-width="1.5"/>
+<text x="1302" y="164" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="21" fill="#38BDF8" font-weight="700" text-anchor="start">3  Recommendation engine</text>
+<rect x="1300" y="180" width="560" height="230" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1318" y="212" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Hybrid ranker  ·  Model 3</text>
+<text x="1318" y="240" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">score = 0.5 · TF-IDF + 0.5 · semantic similarity</text>
+<text x="1340" y="262" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">+ 0.5 · skill coverage + 0.25 · learnability</text>
+<text x="1340" y="284" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">+ 1.0 · role match + 0.5 · feedback</text>
+<text x="1318" y="306" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">learnability = missing skills that association rules link to yours</text>
+<rect x="1318" y="355" width="255" height="38" rx="9" fill="#1C2A44" stroke="#3B4D6E" stroke-width="1.2"/>
+<text x="1445.5" y="380" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="600" text-anchor="middle">Model 1 · TF-IDF + cosine</text>
+<rect x="1585" y="355" width="257" height="38" rx="9" fill="#1C2A44" stroke="#3B4D6E" stroke-width="1.2"/>
+<text x="1713.5" y="380" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="600" text-anchor="middle">Model 2 · MiniLM + ChromaDB</text>
+<rect x="1300" y="430" width="180" height="140" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1318" y="462" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Skill gaps</text>
+<text x="1318" y="490" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">How often the</text>
+<text x="1318" y="511" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">target role&#x27;s postings</text>
+<text x="1318" y="532" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">ask for each skill</text>
+<rect x="1490" y="430" width="180" height="140" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1508" y="462" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Courses</text>
+<text x="1508" y="490" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">Coursera catalog,</text>
+<text x="1508" y="511" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">ranked by relevance,</text>
+<text x="1508" y="532" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">level and rating</text>
+<rect x="1680" y="430" width="180" height="140" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1698" y="462" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Roadmap</text>
+<text x="1698" y="490" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">Week-by-week plan</text>
+<text x="1698" y="511" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">from gaps, courses</text>
+<text x="1698" y="532" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">and prerequisites</text>
+<rect x="1300" y="590" width="270" height="140" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1318" y="622" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Association rules</text>
+<text x="1318" y="650" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">FP-Growth on job</text>
+<text x="1318" y="671" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">skill sets, global</text>
+<text x="1318" y="692" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">and per role family</text>
+<rect x="1590" y="590" width="270" height="140" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1608" y="622" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Memory  ·  SQLite</text>
+<text x="1608" y="650" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">Profiles, feedback,</text>
+<text x="1608" y="671" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">conversations,</text>
+<text x="1608" y="692" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#9AA5B8" font-weight="400" text-anchor="start">execution audit log</text>
+<rect x="40" y="800" width="1840" height="250" rx="18" fill="#0F1729" stroke="#26324A" stroke-width="1.5"/>
+<text x="62" y="834" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="21" fill="#38BDF8" font-weight="700" text-anchor="start">4  Offline data pipeline and evaluation</text>
+<rect x="60" y="850" width="300" height="175" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="78" y="882" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Sources</text>
+<text x="78" y="910" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">LinkedIn postings: 1.35M</text>
+<text x="78" y="932" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Coursera courses: 3.4k</text>
+<text x="78" y="954" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">Resumes: 2.5k</text>
+<text x="78" y="976" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">O*NET 30.2 skills</text>
+<path d="M366,937.5 L414,937.5" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<rect x="420" y="850" width="280" height="175" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="438" y="882" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Clean + filter to tech</text>
+<text x="438" y="910" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">47,431 tech jobs</text>
+<text x="438" y="932" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">1,589 tech courses</text>
+<text x="438" y="954" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">157 tech resumes</text>
+<text x="438" y="976" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">reposts removed</text>
+<path d="M706,937.5 L754,937.5" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<rect x="760" y="850" width="280" height="175" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="778" y="882" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Skill tagging</text>
+<text x="778" y="910" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">347-skill taxonomy</text>
+<text x="778" y="932" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">aliases + O*NET names</text>
+<text x="778" y="954" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">97% of jobs: 3+ skills</text>
+<path d="M1046,937.5 L1094,937.5" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<rect x="1100" y="850" width="330" height="175" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1118" y="882" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Indexes and models</text>
+<text x="1118" y="910" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">TF-IDF matrix</text>
+<text x="1118" y="932" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">ChromaDB (384-d vectors)</text>
+<text x="1118" y="954" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">FP-Growth rules</text>
+<text x="1118" y="976" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">K-means role clusters</text>
+<path d="M1436,937.5 L1484,937.5" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<rect x="1490" y="850" width="370" height="175" rx="12" fill="#151F33" stroke="#2C3A55" stroke-width="1.5"/>
+<text x="1508" y="882" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="19" fill="#E2E8F0" font-weight="700" text-anchor="start">Evaluation</text>
+<text x="1508" y="910" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">18 test profiles, P / R / NDCG@K</text>
+<text x="1508" y="932" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">NDCG@10: TF-IDF .737 · semantic .793</text>
+<text x="1508" y="954" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#E2E8F0" font-weight="400" text-anchor="start">hybrid (text-only) .820</text>
+<text x="1508" y="976" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="15" fill="#9AA5B8" font-weight="400" text-anchor="start">1,745 / 1,745 claims grounded</text>
+<path d="M420,255 L505,255" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<text x="462" y="222" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#E2E8F0" font-weight="600" text-anchor="middle">Save and</text>
+<text x="462" y="240" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#E2E8F0" font-weight="600" text-anchor="middle">recommend</text>
+<path d="M505,583 L420,583" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<text x="462" y="606" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#E2E8F0" font-weight="600" text-anchor="middle">results</text>
+<path d="M1240,380 L1300,380" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-start="url(#head-rev)" marker-end="url(#head)"/>
+<text x="1260" y="368" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#E2E8F0" font-weight="600" text-anchor="middle">tools</text>
+<path d="M420,690 L455,690 L455,775 L1310,775 L1310,756" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-dasharray="7 6" marker-end="url(#head)"/>
+<text x="880" y="768" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#E2E8F0" font-weight="600" text-anchor="middle">MCP tools call the engine directly (no agents)</text>
+<path d="M1400,850 L1400,756" fill="none" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#head)"/>
+<text x="1412" y="808" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="14" fill="#E2E8F0" font-weight="600" text-anchor="start">loaded at startup</text>
+</svg>

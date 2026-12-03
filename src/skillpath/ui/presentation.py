@@ -116,7 +116,7 @@ def render_results(result, *, on_feedback=None, ui=st):
     notes = list(dict.fromkeys(result.warnings))
     if notes:
         # Caveats about the results: kept available but collapsed, so they don't push the results down
-        with ui.expander(f"Notes on these results ({len(notes)})", icon=":material/info:"):
+        with ui.expander(f"Notes on these results ({len(notes)})"):
             for warning in notes:
                 ui.warning(markdown_text(warning))
     if result.explanations is not None and result.explanations.reason:
@@ -148,7 +148,7 @@ def render_results(result, *, on_feedback=None, ui=st):
                     if score is not None and top:
                         ui.progress(min(max(score / top, 0.0), 1.0), text="Relative to top match")
                 job_id = job.get("job_id")
-                with ui.expander("Why this job", icon=":material/fact_check:"):
+                with ui.expander("Why this job"):
                     render_explanation(result.explanations, "job", job_id, ui=ui)
                 if on_feedback is not None and result.profile and result.profile.profile_id and isinstance(job_id, str):
                     current = result.feedback.get(job_id)
@@ -185,7 +185,7 @@ def render_results(result, *, on_feedback=None, ui=st):
                 ui.text(f"Provider: {label(course.get('provider'))} | Difficulty: {label(course.get('difficulty'))}")
                 ui.text(f"Recommended gap: {label(course.get('gap_skill'))}")
                 supplied_link(course.get("url"), ui=ui)
-                with ui.expander("Why this course", icon=":material/fact_check:"):
+                with ui.expander("Why this course"):
                     render_explanation(result.explanations, "course", course.get("course_id"), ui=ui)
     with roadmap_tab:
         ui.subheader("Weekly learning roadmap")
@@ -194,7 +194,7 @@ def render_results(result, *, on_feedback=None, ui=st):
         else:
             references = {c.course_id: c for c in result.roadmap.courses}
             for week in result.roadmap.weeks:
-                with ui.expander(f"Week {week.number}", expanded=week.number <= 2, icon=":material/calendar_month:"):
+                with ui.expander(f"Week {week.number}", expanded=week.number <= 2):
                     ui.text("Phase: " + week.phase)
                     for objective in week.objectives:
                         ui.text("Objective: " + objective)
@@ -211,6 +211,6 @@ def render_results(result, *, on_feedback=None, ui=st):
                                 supplied_link(course.url, ui=ui)
                             else:
                                 ui.text("A referenced course is unavailable.")
-    with ui.expander("How these results were produced", icon=":material/account_tree:"):
+    with ui.expander("How these results were produced"):
         ui.dataframe([{"Agent": e.agent, "Tool": e.tool or "", "Status": e.status} for e in result.trace],
                       hide_index=True)
