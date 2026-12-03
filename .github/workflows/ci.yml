@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # sentence-transformers pulls in PyTorch; the CPU wheel avoids a multi-GB CUDA download.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Byte-compile sources
+        run: python -m compileall -q src tests
+
+      # The datasets and model artifacts are git-ignored, so tests that need them skip
+      # (-rs lists them). No API key is set: every LLM path uses its deterministic fallback.
+      - name: Run tests
+        run: pytest -q -rs
+        env:
+          OPENAI_API_KEY: ""
+          LANGSMITH_TRACING: "false"

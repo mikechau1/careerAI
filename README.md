@@ -1,5 +1,7 @@
 # SkillPath AI
 
+[![CI](https://github.com/mikechau1/careerAI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mikechau1/careerAI/actions/workflows/ci.yml)
+
 **An agentic hybrid recommender for personalized career development. CMPE 256 (Recommender Systems) project.**
 
 SkillPath AI reads a user's resume and career goal, then recommends:
