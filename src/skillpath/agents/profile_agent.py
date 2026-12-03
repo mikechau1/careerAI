@@ -3,13 +3,12 @@
 from dataclasses import replace
 
 from skillpath.agents.state import AgentRun, WorkflowState
-from skillpath.agents.tools import CareerTools
+from skillpath.agents.capabilities import ProfileTools
 from skillpath.data.roles import ROLE_FAMILIES
-from skillpath.memory import MemoryStore
 from skillpath.profile import Profile
 
 
-def profile_agent(state: WorkflowState, *, tools: CareerTools, memory: MemoryStore | None) -> dict:
+def profile_agent(state: WorkflowState, *, tools: ProfileTools) -> dict:
     run = AgentRun(state, "profile")
     profile, requested_id = state.get("profile"), state.get("profile_id")
     questions = []
@@ -26,9 +25,9 @@ def profile_agent(state: WorkflowState, *, tools: CareerTools, memory: MemorySto
     if profile is not None and requested_id is not None and profile.profile_id != requested_id:
         return clarify("The supplied profile and requested profile ID differ; select one identity.")
     if profile is None and requested_id is not None:
-        if memory is None:
+        if tools.get_profile is None:
             return clarify("Configure MemoryStore to retrieve this profile, or supply a Profile.")
-        profile = run.call("MemoryStore.get_profile", memory.get_profile, requested_id)
+        profile = run.call("MemoryStore.get_profile", tools.get_profile, requested_id)
         if run.issues:
             return run.finish("failed", status="failed")
         if profile is None:
