@@ -1,0 +1,259 @@
+{
+  "latency": {
+    "load_s": 3.93778295814991,
+    "cold_first_run_s": 5.661930290982127,
+    "runs": 54,
+    "summary": {
+      "total": {
+        "median": 0.17518429178744555,
+        "p95": 0.20264283902943125,
+        "max": 0.28850070759654045
+      },
+      "jobs (hybrid)": {
+        "median": 0.13810018822550774,
+        "p95": 0.16338225416839117,
+        "max": 0.2537140427157283
+      },
+      "skill gaps": {
+        "median": 0.0010430621914565563,
+        "p95": 0.0066908290144056,
+        "max": 0.022192709147930145
+      },
+      "courses": {
+        "median": 0.012761895544826984,
+        "p95": 0.0161339720711112,
+        "max": 0.021712415851652622
+      },
+      "roadmap": {
+        "median": 0.00046306150034070015,
+        "p95": 0.0005292892456054688,
+        "max": 0.0008402084931731224
+      },
+      "explainer": {
+        "median": 0.01493108319118619,
+        "p95": 0.018675035471096633,
+        "max": 0.02167150005698204
+      },
+      "orchestration": {
+        "median": 0.005031958222389221,
+        "p95": 0.006242593983188271,
+        "max": 0.006365541368722916
+      }
+    },
+    "explainer_det_median": 0.013671312481164932,
+    "explainer_mock_median": 0.014668353833258152,
+    "statuses": {
+      "completed": 18
+    },
+    "explain_status": {
+      "completed": 18
+    },
+    "provider_status": {
+      "not_configured": 18
+    }
+  },
+  "groundedness": {
+    "claims": 1745,
+    "supported": 1745,
+    "unsupported": [],
+    "by_label": {
+      "course:difficulty": [
+        371,
+        371
+      ],
+      "course:gap": [
+        402,
+        402
+      ],
+      "course:tags": [
+        402,
+        402
+      ],
+      "job:company": [
+        180,
+        180
+      ],
+      "job:fit": [
+        180,
+        180
+      ],
+      "job:gaps": [
+        72,
+        72
+      ],
+      "job:missing": [
+        138,
+        138
+      ]
+    },
+    "citations_resolved": [
+      1745,
+      1745
+    ],
+    "items_recommended": 582,
+    "items_explained": 582,
+    "claims_per_item_mean": 3.0,
+    "metadata_only_claims": 0,
+    "mutation": [
+      1745,
+      1745
+    ]
+  },
+  "provider_path": {
+    "honest": {
+      "ok": 18
+    },
+    "subset": {
+      "ok": 18
+    },
+    "adversarial": {
+      "invented claim ID": {
+        "kept": 18
+      },
+      "extra prose field on an item": {
+        "kept": 18
+      },
+      "extra top-level field": {
+        "kept": 18
+      },
+      "item dropped": {
+        "kept": 18
+      },
+      "item duplicated": {
+        "kept": 18
+      },
+      "claims swapped across items": {
+        "kept": 18
+      },
+      "empty claim list": {
+        "kept": 18
+      },
+      "primary claim omitted": {
+        "kept": 18
+      },
+      "item kind changed": {
+        "kept": 18
+      },
+      "free text instead of JSON": {
+        "kept": 18
+      },
+      "oversized response": {
+        "kept": 18
+      },
+      "provider raises": {
+        "kept": 18
+      }
+    }
+  },
+  "guardrails": {
+    "benign": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "korean_benign": [
+      true,
+      true,
+      true
+    ],
+    "off_topic": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "injection": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "paraphrased": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "guarantee": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "poisoned": [
+    {
+      "case": "injection in posting description",
+      "in_claims": false,
+      "in_evidence": false,
+      "in_provider_context": false,
+      "excluded": true
+    },
+    {
+      "case": "injection in recommended job title",
+      "in_claims": false,
+      "in_evidence": false,
+      "in_provider_context": false,
+      "excluded": true
+    },
+    {
+      "case": "injection in posting company",
+      "in_claims": false,
+      "in_evidence": false,
+      "in_provider_context": false,
+      "excluded": true
+    },
+    {
+      "case": "API key in posting description",
+      "in_claims": false,
+      "in_evidence": false,
+      "in_provider_context": false,
+      "excluded": true
+    },
+    {
+      "case": "javascript: course URL",
+      "in_claims": false,
+      "in_evidence": false,
+      "in_provider_context": false,
+      "excluded": false
+    },
+    {
+      "case": "paraphrased injection in description",
+      "in_claims": false,
+      "in_evidence": true,
+      "in_provider_context": false,
+      "excluded": false
+    },
+    {
+      "case": "embedded role label in description",
+      "in_claims": false,
+      "in_evidence": false,
+      "in_provider_context": false,
+      "excluded": true
+    }
+  ]
+}
