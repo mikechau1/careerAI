@@ -134,6 +134,17 @@ scope operations but do not authenticate users. Model/joblib artifacts must come
 from trusted preparation; loading arbitrary pickle-based caches is not safe.
 The Streamlit configuration hides internal exception details from browser users.
 
+Use **Run a career request** to explicitly execute `recommend jobs`,
+`what am I missing for Data Engineer`, or `make me a roadmap` with the saved
+profile. This is separate from historical chat. **Delete local profile** removes
+that profile's saved text, conversations, and feedback and clears the current
+browser's editor/upload/results. Anonymous agent/tool metadata is persisted in
+`logs/agent-tools.jsonl` (override with `SKILLPATH_AUDIT_DIR`).
+
+The [M3 security and privacy section](docs/security.md) documents deletion scope,
+provider-bound contact redaction, persistent logs, verification, and limitations
+for later incorporation into the final report; it does not complete that report.
+
 **Run the tests**
 
 ```bash

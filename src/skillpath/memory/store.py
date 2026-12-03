@@ -161,6 +161,18 @@ class MemoryStore:
             )
         return saved
 
+    def delete_profile(self, profile_id: str) -> None:
+        """Atomically delete this profile, its sessions/messages, and its feedback.
+
+        Does not erase SQLite free pages, OS backups, or other browser sessions.
+        Anonymous execution metadata contains no profile IDs and is retained.
+        """
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            self._require_profile(connection, profile_id)
+            for table in ("messages", "job_feedback", "sessions", "profiles"):
+                connection.execute(f"DELETE FROM {table} WHERE profile_id = ?", (profile_id,))
+
     def get_profile(self, profile_id: str) -> Profile | None:
         identifier(profile_id, "profile ID")
         with self._connection() as connection:

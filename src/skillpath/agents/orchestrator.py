@@ -41,6 +41,7 @@ from skillpath.agents.state import WorkflowResult, WorkflowState
 from skillpath.agents.tools import CareerTools
 from skillpath.agents.requests import parse_request
 from skillpath.agents.specialists import specialist_tools
+from skillpath.agents.audit import ExecutionLog
 from skillpath.memory import MemoryStore
 from skillpath.profile import Profile
 from skillpath.validation import validate_options
@@ -103,7 +104,7 @@ class CareerOrchestrator:
                 "weeks": weeks, "k": k, "n_gaps": n_gaps, "per_skill": per_skill,
                 "status": "pending", "feedback": {}, "jobs": None, "gaps": None,
                 "courses": None, "roadmap": None, "clarifications": [], "warnings": [],
-                "issues": [], "trace": [],
+                "issues": [], "trace": [], "audit_sink": ExecutionLog(), "audit_failed": False,
                 "explanation_request": explanation_request, "explanations": None,
             }, config={"recursion_limit": 8, "callbacks": []})
         return WorkflowResult(
