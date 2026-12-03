@@ -10,7 +10,7 @@ import math
 from numbers import Real
 import re
 
-from skillpath.agents.guardrails import check_request, safe_url, suspicious_text, unsafe_payload
+from skillpath.agents.guardrails import check_request, claim_sources, safe_url, suspicious_text, unsafe_payload
 from skillpath.agents.state import WorkflowResult
 
 
@@ -54,7 +54,7 @@ _BOUNDARY = "This explains existing results; no recommendation run or profile/fe
 
 
 def _number(value):
-    return float(value) if isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value) else None
+    return float(value) if isinstance(value, Real) and not isinstance(value, bool) and -1e9 <= value <= 1e9 and math.isfinite(value) else None
 
 
 def _mentions(question, text):
@@ -89,8 +89,7 @@ def _explanation(result, kind, item_id):
     item = next((item for item in bundle.items if item.kind == kind and item.item_id == item_id), None)
     if item is not None:
         for claim in item.claims:
-            if (claim.evidence_ids and set(claim.evidence_ids) <= evidence.keys()
-                    and not unsafe_payload(claim.text)):
+            if claim_sources(claim, kind, item_id, bundle.evidence):
                 lines.append(claim.text)
                 for key in claim.evidence_ids:
                     source = evidence[key]

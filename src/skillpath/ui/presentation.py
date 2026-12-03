@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from skillpath.agents.guardrails import safe_url
+from skillpath.agents.guardrails import claim_sources, safe_url
 
 
 def markdown_text(value) -> str:
@@ -18,7 +18,7 @@ def markdown_text(value) -> str:
 
 
 def finite_number(value) -> float | None:
-    if isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value):
+    if isinstance(value, Real) and not isinstance(value, bool) and -1e9 <= value <= 1e9 and math.isfinite(value):
         return float(value)
     return None
 
@@ -64,7 +64,7 @@ def render_explanation(bundle, kind, item_id, *, ui=st):
     referenced = []
     ui.text("Grounded explanation")
     for claim in item.claims:
-        if not claim.evidence_ids or not set(claim.evidence_ids) <= evidence.keys():
+        if not claim_sources(claim, kind, item_id, bundle.evidence):
             ui.warning("A claim was omitted because its evidence reference is unavailable.")
             continue
         ui.text(claim.text)

@@ -177,17 +177,15 @@ def test_restart_without_result_snapshot_does_not_reuse_historical_facts(service
 def test_interrupted_assistant_write_can_be_retried_without_duplicate_user_message(service, monkeypatch):
     chats, context = current_context(service)
     session = chats.start_session(context)
-    original = chats.store.add_message
-    def fail_reply(pid, sid, role, content):
-        if role == "assistant":
-            raise OSError("private database path")
-        return original(pid, sid, role, content)
-    monkeypatch.setattr(chats.store, "add_message", fail_reply)
+    # Seed an interrupted turn from the pre-atomic API, then verify recovery.
+    chats.store.add_message(context.profile_id, session.session_id, "user", "Explain jobs")
+    original = chats.store.append_chat_turn
+    monkeypatch.setattr(chats.store, "append_chat_turn", Mock(side_effect=OSError("private database path")))
     with pytest.raises(ChatError) as error:
         chats.send(context, session.session_id, "Explain jobs")
     assert "private database" not in str(error.value)
     assert [m.role for m in chats.history(context.profile_id, session.session_id)] == ["user"]
-    monkeypatch.setattr(chats.store, "add_message", original)
+    monkeypatch.setattr(chats.store, "append_chat_turn", original)
     with pytest.raises(ChatError, match="unanswered"):
         chats.send(context, session.session_id, "Explain courses")
     chats.send(context, session.session_id, "Explain jobs")
@@ -331,16 +329,15 @@ def test_chat_ui_displays_storage_errors_without_raw_details(service, monkeypatc
 def test_chat_ui_retries_interrupted_reply_without_duplicate_question(service, monkeypatch):
     app = click(fill_profile(AppTest.from_file(str(APP), default_timeout=15).run()), "Save and recommend")
     chats = service.conversations()
-    original = chats.store.add_message
-    def fail_reply(pid, sid, role, content):
-        if role == "assistant":
-            raise OSError("private storage detail")
-        return original(pid, sid, role, content)
-    monkeypatch.setattr(chats.store, "add_message", fail_reply)
-    app = ask(app, "Explain jobs")
+    app = click(app, "New conversation")
+    chats.store.add_message(app.session_state["active_profile"].profile_id, app.session_state["chat_session_id"], "user", "Explain jobs")
+    original = chats.store.append_chat_turn
+    monkeypatch.setattr(chats.store, "append_chat_turn", Mock(side_effect=OSError("private storage detail")))
+    app.run()
+    app = click(app, "Retry pending response")
     assert len(app.chat_message) == 1 and app.chat_input[0].disabled
     assert all("private storage" not in error.value for error in app.error)
-    monkeypatch.setattr(chats.store, "add_message", original)
+    monkeypatch.setattr(chats.store, "append_chat_turn", original)
     app = click(app, "Retry pending response")
     assert not app.exception and len(app.chat_message) == 2
     assert not app.chat_input[0].disabled

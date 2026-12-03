@@ -7,6 +7,8 @@ with retries disabled. Never pass a complete resume or chat history here.
 
 import json
 import os
+import re
+from dataclasses import asdict, replace
 
 
 SYSTEM_PROMPT = """You explain career recommendations using retrieved evidence.
@@ -19,6 +21,32 @@ Return JSON only: {"items":[{"kind":"job or course","item_id":"supplied ID",
 Evidence cites describe dataset contents; they do not establish current openings,
 official prerequisites, hiring guarantees, or exact ranking contributions.
 """
+
+
+def selection_context(evidence, items):
+    """Minimize external data: no raw question, resume, descriptions, URLs, or profile fields.
+
+    The provider only orders approved claims. Contact/credential redaction in
+    claim labels is additional best-effort protection, not a PII detector.
+    Original cited claims remain unchanged for deterministic rendering.
+    """
+    def redact(value):
+        value = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[contact omitted]", value, flags=re.I)
+        value = re.sub(r"(?<!\w)\+?\d[\d ()-]{7,}\d(?!\w)", "[contact omitted]", value)
+        value = re.sub(r"https?://\S+", "[link omitted]", value)
+        return value
+    # Source identifiers can themselves contain contacts or URLs in injected
+    # corpora. The provider only needs per-request opaque selection handles.
+    evidence_ids = {e.evidence_id: f"e{index}" for index, e in enumerate(evidence)}
+    offered = tuple(replace(item, item_id=f"item{index}", title="", caveats=(), claims=tuple(
+        replace(claim, claim_id=f"claim{index}_{number}", text=redact(claim.text),
+                evidence_ids=tuple(evidence_ids[key] for key in claim.evidence_ids))
+        for number, claim in enumerate(item.claims))) for index, item in enumerate(items))
+    context = {"request": "Explain these career recommendations using approved claims only.",
+               "evidence": [{"evidence_id": evidence_ids[e.evidence_id], "kind": e.kind} for e in evidence],
+               "approved_items": [{"kind": item.kind, "item_id": item.item_id,
+                                   "claims": [asdict(c) for c in item.claims]} for item in offered]}
+    return context, offered
 
 
 class OpenAIProvider:

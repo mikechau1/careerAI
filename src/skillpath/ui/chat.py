@@ -17,6 +17,7 @@ def render_chat(service, profile, *, k, weeks, use_llm, result=None, result_sign
         st.session_state["chat_profile_id"] = profile_id
         st.session_state["chat_session_id"] = None
         st.session_state["chat_conversation_selection"] = None
+        st.session_state.pop("chat_unsent", None)
     if not profile_id:
         st.info("Save or load a profile to use persistent chat.")
         st.chat_input("Save a profile first", key="career_chat_input", disabled=True)
@@ -76,10 +77,21 @@ def render_chat(service, profile, *, k, weeks, use_llm, result=None, result_sign
                     session_id = conversations.start_session(context).session_id
                     st.session_state["chat_session_id"] = session_id
                 conversations.send(context, session_id, question)
+                st.session_state.pop("chat_unsent", None)
             except DashboardError as error:
                 st.session_state["chat_notice"] = str(error)
+                st.session_state["chat_unsent"] = {"question": question, "session_id": session_id, "signature": context.signature}
             st.rerun()
 
+        draft = st.session_state.get("chat_unsent")
+        if draft and (draft["session_id"] != session_id or draft["signature"] != context.signature):
+            st.session_state.pop("chat_unsent", None)
+            draft = None
+        if draft and not pending:
+            st.info("The last message was not saved. You can retry it without retyping.")
+            st.text(draft["question"])
+            if st.button("Retry unsaved message", key="retry_unsaved_chat", disabled=not current):
+                send(draft["question"])
         if pending:
             st.info("The last message has no saved reply. Retry it or start a new conversation.")
             if st.button("Retry pending response", key="retry_chat", disabled=not current):

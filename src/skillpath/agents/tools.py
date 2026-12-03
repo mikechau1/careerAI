@@ -15,6 +15,8 @@ from dataclasses import dataclass
 import pandas as pd
 
 from skillpath.learning import LearningRoadmap, generate_roadmap
+from skillpath.validation import MAX_RECORDS, identifier, text
+from skillpath.agents.guardrails import unsafe_payload
 
 
 def recommend_jobs(profile, *, k, feedback):
@@ -78,8 +80,17 @@ class CareerTools:
 
 
 def frame_result(value, required: set[str]) -> pd.DataFrame:
-    if not isinstance(value, pd.DataFrame) or not value.columns.is_unique or not required <= set(value.columns):
+    if (not isinstance(value, pd.DataFrame) or len(value) > MAX_RECORDS or not value.columns.is_unique
+            or not required <= set(value.columns)):
         raise ValueError("tool returned an invalid DataFrame schema")
+    if unsafe_payload(value.to_dict("records")):
+        raise ValueError("tool returned unsafe or oversized records")
+    for key in ("job_id", "course_id", "skill"):
+        if key in required:
+            if not value[key].is_unique:
+                raise ValueError("tool returned duplicate item identifiers")
+            for item in value[key]:
+                text(item, "skill", 150, nonempty=True) if key == "skill" else identifier(item)
     return value.copy(deep=True)
 
 

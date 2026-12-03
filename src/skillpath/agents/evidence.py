@@ -12,9 +12,11 @@ from numbers import Real
 from urllib.parse import quote
 
 import pandas as pd
+import numpy as np
 
 from skillpath.agents.explanation_models import Evidence
 from skillpath.agents.guardrails import safe_url, unsafe_payload
+from skillpath.validation import MAX_RECORDS, MAX_SKILLS, identifier, text
 
 
 def _jobs():
@@ -31,21 +33,27 @@ def records(value) -> list[dict]:
     if value is None:
         return []
     if isinstance(value, pd.DataFrame):
-        if not value.columns.is_unique:
+        if len(value) > MAX_RECORDS or not value.columns.is_unique:
             raise ValueError("duplicate evidence columns")
         return value.to_dict("records")
-    if isinstance(value, list) and all(isinstance(row, dict) for row in value):
+    if isinstance(value, list) and len(value) <= MAX_RECORDS and all(isinstance(row, dict) for row in value):
         return value
     raise ValueError("expected a DataFrame, records list, or None")
 
 
 def _text(value) -> str | None:
+    if isinstance(value, str) and len(value) > 20000:
+        raise ValueError("evidence text is oversized")
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def _skills(value) -> list[str]:
     if value is None or isinstance(value, (str, bytes, dict)):
         return []
+    if not isinstance(value, (list, tuple, set, frozenset, np.ndarray)) or len(value) > MAX_SKILLS:
+        raise ValueError("skill evidence must be a bounded collection")
+    for skill in value:
+        text(skill, "evidence skill", 150, nonempty=True)
     try:
         return sorted({_text(s) for s in value if _text(s)})
     except TypeError:
@@ -53,7 +61,7 @@ def _skills(value) -> list[str]:
 
 
 def _number(value) -> float | None:
-    if isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value):
+    if isinstance(value, Real) and not isinstance(value, bool) and -1e9 <= value <= 1e9 and math.isfinite(value):
         return float(value)
     return None
 
@@ -101,6 +109,8 @@ class EvidenceRetriever:
             ids = [_text(row.get(id_column)) for row in selected]
             if any(i is None for i in ids) or len(ids) != len(set(ids)):
                 raise ValueError("recommendations require unique nonempty IDs")
+            for item_id in ids:
+                identifier(item_id, "recommendation ID")
             lookup = {}
             try:
                 corpus = loader()
@@ -108,20 +118,27 @@ class EvidenceRetriever:
                     raise ValueError("invalid evidence corpus")
                 subset = corpus[corpus[id_column].isin(ids)]
                 duplicate_ids = set(subset.loc[subset[id_column].duplicated(keep=False), id_column])
-                lookup = {row[id_column]: row for row in subset.to_dict("records") if row[id_column] not in duplicate_ids}
+                unique = subset[~subset[id_column].isin(duplicate_ids)]
+                lookup = {row[id_column]: row for row in unique.to_dict("records")}
                 if duplicate_ids:
                     warnings.append(f"Ambiguous {kind} source IDs were excluded.")
             except Exception:
                 warnings.append(f"{kind.title()} source retrieval unavailable; using recommendation metadata only.")
             for row, item_id in zip(selected, ids):
-                snapshot = _evidence(row, kind + "_result", item_id, f"M2 {kind} recommendation result")
+                try:
+                    snapshot = _evidence(row, kind + "_result", item_id, f"M2 {kind} recommendation result")
+                except (TypeError, ValueError):
+                    snapshot = None
                 if snapshot is None:
                     warnings.append(f"A suspicious {kind} recommendation record was excluded.")
                     continue
                 evidence.append(snapshot)
                 if item_id in lookup:
-                    document = _evidence(lookup[item_id], "job_posting" if kind == "job" else "course_catalog",
-                                         item_id, source)
+                    try:
+                        document = _evidence(lookup[item_id], "job_posting" if kind == "job" else "course_catalog",
+                                             item_id, source)
+                    except (ValueError, TypeError):
+                        document = None
                     if document is None:
                         warnings.append(f"A suspicious {kind} source document was excluded; using metadata only.")
                     else:
@@ -131,6 +148,7 @@ class EvidenceRetriever:
             skill = _text(row.get("skill"))
             if skill is None or skill in seen:
                 raise ValueError("skill-gap evidence requires unique nonempty skill names")
+            text(skill, "gap skill", 150, nonempty=True)
             seen.add(skill)
             item = _evidence(row, "skill_gap", skill, "M2 prioritized skill-gap result")
             if item is not None and item.fields["status"] in {"Missing", "Improve", "Matched"}:
