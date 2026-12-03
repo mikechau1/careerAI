@@ -3,3 +3,25 @@ maxUploadSize = 5
 
 [client]
 showErrorDetails = false
+
+# Design system: "Minimalism & Swiss Style" (ui-ux-pro-max) - slate/navy with one blue accent.
+# Fonts are loaded in skillpath/ui/theme.py; these are the fallbacks.
+[theme]
+base = "light"
+primaryColor = "#0369A1"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F7"
+textColor = "#0F172A"
+linkColor = "#0369A1"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+baseRadius = "medium"
+font = "sans-serif"
+chartCategoricalColors = ["#0369A1", "#B45309", "#15803D", "#7C3AED", "#475569"]
+
+[theme.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+primaryColor = "#38BDF8"
+borderColor = "#334155"

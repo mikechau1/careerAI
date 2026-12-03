@@ -28,6 +28,14 @@ def empty_result(profile=None, status="completed", **kwargs):
                           feedback={}, clarifications=(), warnings=(), issues=(), trace=(), **kwargs)
 
 
+# The results have their own tab row inside the top-level "Matches" / "Career assistant" tabs
+RESULT_TABS = ["Jobs", "Skill gaps", "Courses", "Learning roadmap"]
+
+
+def result_tabs(app):
+    return [tab.label for tab in app.tabs if tab.label in RESULT_TABS]
+
+
 def click(app, label):
     next(button for button in app.button if button.label == label).click()
     return app.run()
@@ -247,7 +255,7 @@ def test_app_runs_actual_agents_renders_all_sections_and_saves_feedback(service)
     app = fill_profile(AppTest.from_file(str(APP), default_timeout=15).run())
     app = click(app, "Save and recommend")
     assert not app.exception
-    assert [tab.label for tab in app.tabs] == ["Jobs", "Skill gaps", "Courses", "Learning roadmap"]
+    assert result_tabs(app) == RESULT_TABS
     result = app.session_state["dashboard_result"]
     assert result.jobs and result.gaps and result.courses and result.roadmap and result.explanations
     assert any("Ranking score:" in text.value for text in app.text)
@@ -264,9 +272,9 @@ def test_app_runs_actual_agents_renders_all_sections_and_saves_feedback(service)
 
 def test_settings_change_hides_stale_results(service):
     app = click(fill_profile(AppTest.from_file(str(APP), default_timeout=15).run()), "Save and recommend")
-    assert app.tabs
+    assert result_tabs(app) == RESULT_TABS
     app.slider(key="top_k").set_value(5).run()
-    assert not app.tabs
+    assert result_tabs(app) == []
     assert any("settings changed" in message.value for message in app.info)
 
 
@@ -287,3 +295,54 @@ def test_invalid_profile_and_unexpected_runner_failure_show_safe_errors(service)
     assert not app.exception and app.session_state["dashboard_result"] is None
     assert any("could not be generated" in message.value for message in app.error)
     assert all("private credential" not in message.value for message in app.error)
+
+
+def test_sample_profile_prefills_the_form_without_saving(service):
+    app = AppTest.from_file(str(APP), default_timeout=15).run()
+    app.pills(key="sample_profile").set_value("Junior data engineer").run()
+    assert not app.exception
+    sample = dashboard.SAMPLE_PROFILES["Junior data engineer"]
+    assert app.multiselect(key="edit_skills").value == sample["skills"]
+    assert app.selectbox(key="edit_role").value == "Data Engineer"
+    assert service.list_profiles() == []                       # prefill only; nothing saved
+    assert "sample_profile" not in [p.key for p in app.pills]  # quick start hides once skills exist
+
+
+def test_suggested_question_chip_sends_the_question(service):
+    app = click(fill_profile(AppTest.from_file(str(APP), default_timeout=15).run()), "Save profile")
+    app.pills(key="chat_suggestion").set_value("Explain jobs").run()
+    assert not app.exception
+    assert len(app.chat_message) == 2                          # the question and its reply
+    assert any(text.value == "Explain jobs" for text in app.text)
+    assert app.pills(key="chat_suggestion").value is None      # chip resets so it can be reused
+
+
+def test_recommendation_status_reports_completion(service):
+    app = click(fill_profile(AppTest.from_file(str(APP), default_timeout=15).run()), "Save and recommend")
+    assert not app.exception
+    assert any(status.label.startswith("Recommendations ready in") for status in app.status)
+
+
+def test_job_cards_link_to_the_original_posting_only_when_safe():
+    jobs = [{"job_id": "j1", "title": "Data Engineer", "score": 2.0, "url": "https://www.linkedin.com/jobs/view/1"},
+            {"job_id": "j2", "title": "Analyst", "score": 1.0, "url": "javascript:alert(1)"},
+            {"job_id": "j3", "title": "No link", "score": 0.5}]
+    ui = MagicMock()
+    ui.columns.return_value = [MagicMock() for _ in range(4)]
+    ui.tabs.return_value = [MagicMock() for _ in range(4)]
+    render_results(replace(empty_result(), jobs=jobs), ui=ui)
+    posting_links = [c for c in ui.link_button.call_args_list if c.args[0] == "View original posting"]
+    assert [c.args[1] for c in posting_links] == ["https://www.linkedin.com/jobs/view/1"]
+
+
+def test_matches_and_assistant_are_separate_tabs_and_profile_collapses_after_results(service):
+    app = AppTest.from_file(str(APP), default_timeout=15).run()
+    top = [tab for tab in app.tabs if tab.label.endswith(("Matches", "Career assistant"))]
+    assert [tab.label.split()[-1] for tab in top] == ["Matches", "assistant"]
+    assert top[1].chat_input and not top[0].chat_input            # chat lives only in the assistant tab
+    assert "Your career profile" in [e.label for e in app.expander]
+    app = click(fill_profile(app), "Save and recommend")
+    assert not app.exception
+    assert "Edit your career profile" in [e.label for e in app.expander]   # collapsed so matches lead
+    matches = next(tab for tab in app.tabs if tab.label.endswith("Matches"))
+    assert [tab.label for tab in matches.tabs] == RESULT_TABS              # results render inside Matches

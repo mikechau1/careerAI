@@ -313,7 +313,10 @@ def test_chat_ui_is_safe_without_data_and_renders_untrusted_input_as_text(servic
     app = ask(app, payload)
     assert len(app.chat_message) == 2
     assert any(element.value == payload for element in app.text)
-    assert not app.get("html")
+    # The only raw HTML allowed on the page is the constant theme stylesheet, byte for byte;
+    # the untrusted payload must never reach an HTML element.
+    from skillpath.ui.theme import STYLESHEET
+    assert [element.proto.body for element in app.get("html")] == [STYLESHEET]
     app = ask(app, "Explain jobs")
     assert any("No current recommendations" in element.value for element in app.text)
 

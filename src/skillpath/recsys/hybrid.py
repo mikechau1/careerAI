@@ -36,7 +36,7 @@ import pandas as pd
 from skillpath.config import ROOT_DIR
 from skillpath.data.roles import role_relation
 from skillpath.profile import Profile
-from skillpath.recsys.base import RESULT_COLUMNS, load_jobs
+from skillpath.recsys.base import load_jobs, result_columns
 from skillpath.skills.taxonomy import load_taxonomy
 
 FEATURES = ["tfidf", "semantic", "skill", "related", "role", "feedback"]
@@ -122,7 +122,7 @@ class HybridRecommender:
         out = out[~out["job_id"].isin(disliked)]
         if role_family:
             out = out[out["role_family"] == role_family]
-        cols = RESULT_COLUMNS + ([f"f_{f}" for f in FEATURES] if breakdown else [])
+        cols = result_columns(out) + ([f"f_{f}" for f in FEATURES] if breakdown else [])
         return out.nlargest(k, "score")[cols].reset_index(drop=True)
 
     def explain(self, profile: Profile, job_id: str, feedback: dict[str, int] | None = None) -> dict:
