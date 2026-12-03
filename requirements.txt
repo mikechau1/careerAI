@@ -17,6 +17,7 @@ pypdf>=4.0
 # Agents / LLM
 langgraph>=0.2.60,<2.0
 langchain-openai>=0.2
+mcp>=2.3,<3                    # M6-03 MCP server + client (mcp 2.x API: MCPServer, Client)
 openai>=1.55,<3.0
 python-dotenv>=1.0,<2.0
 
