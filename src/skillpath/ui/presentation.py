@@ -163,8 +163,7 @@ def render_results(result, *, on_feedback=None, ui=st):
                             on_feedback(result.profile.profile_id, job_id, value)
     with gaps_tab:
         ui.subheader("Prioritized skill gaps")
-        ui.caption("Priority = how often the target role's postings ask for the skill, boosted when it "
-                   "naturally follows skills you already have.")
+        ui.caption("Priority = how often the target role's postings ask for the skill.")
         figure = gap_figure(result.gaps)
         if figure is None:
             ui.info("No plottable skill gaps were returned.")
