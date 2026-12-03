@@ -7,6 +7,7 @@ import pandas as pd
 
 from skillpath.learning import LearningRoadmap
 from skillpath.profile import Profile
+from skillpath.agents.explanation_models import ExplanationBundle
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,8 @@ class WorkflowState(TypedDict, total=False):
     warnings: list[str]
     issues: list[WorkflowIssue]
     trace: list[ExecutionEvent]
+    explanation_request: str
+    explanations: ExplanationBundle | None
 
 
 @dataclass(frozen=True)
@@ -58,6 +61,7 @@ class WorkflowResult:
     warnings: tuple[str, ...]
     issues: tuple[WorkflowIssue, ...]
     trace: tuple[ExecutionEvent, ...]
+    explanations: ExplanationBundle | None = None
 
     def to_dict(self) -> dict:
         """Nested values suitable for JSON serialization and future agent/UI consumers."""
