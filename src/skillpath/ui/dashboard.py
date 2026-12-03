@@ -99,8 +99,7 @@ def render_dashboard():
 
     readiness = artifact_status()
     ready = all(row["Present"] for row in readiness)
-    with st.expander("Data readiness" if not ready else "Data readiness: all artifacts present", expanded=not ready,
-                     icon=":material/database:" if ready else ":material/warning:"):
+    with st.expander("Data readiness" if not ready else "Data readiness: all artifacts present", expanded=not ready):
         st.dataframe(readiness, hide_index=True)
         st.caption("These are file-presence checks. Job ranking also needs compatible indexes and the local embedding model.")
         if not ready:
@@ -157,10 +156,16 @@ def render_dashboard():
     if st.session_state["edit_degree"] not in degrees:
         degrees.append(st.session_state["edit_degree"])
 
-    # Once results exist the profile collapses, so the matches come first. The label changes with
-    # the state, which gives Streamlit a new element and applies the new expanded value.
-    profile_label = "Edit your career profile" if has_results else "Your career profile"
-    with st.expander(profile_label, expanded=not has_results, icon=":material/person:"):
+    # Before there are results the profile is a plain card, so the form, resume import, and Save
+    # buttons can't be collapsed out of sight. Once results exist it becomes a collapsed expander,
+    # so the matches come first.
+    if has_results:
+        profile_box = st.expander("Edit your career profile", expanded=False)
+    else:
+        profile_box = st.container(border=True, key="card-profile")
+    with profile_box:
+        if not has_results:
+            st.subheader("Your career profile", anchor=False)
         note_col, import_col = st.columns([3, 1.3], vertical_alignment="center")
         with note_col:
             if active.profile_id:

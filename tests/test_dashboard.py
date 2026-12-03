@@ -340,7 +340,9 @@ def test_matches_and_assistant_are_separate_tabs_and_profile_collapses_after_res
     top = [tab for tab in app.tabs if tab.label.endswith(("Matches", "Career assistant"))]
     assert [tab.label.split()[-1] for tab in top] == ["Matches", "assistant"]
     assert top[1].chat_input and not top[0].chat_input            # chat lives only in the assistant tab
-    assert "Your career profile" in [e.label for e in app.expander]
+    # Before results the profile is a plain card: its form and Save buttons can't be collapsed away
+    assert "Your career profile" in [s.value for s in app.subheader]
+    assert all("Save and recommend" not in [b.label for b in e.button] for e in app.expander)
     app = click(fill_profile(app), "Save and recommend")
     assert not app.exception
     assert "Edit your career profile" in [e.label for e in app.expander]   # collapsed so matches lead

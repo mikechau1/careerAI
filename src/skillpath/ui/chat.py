@@ -127,7 +127,7 @@ def render_chat(service, profile, *, k, weeks, use_llm, result=None, result_sign
                     if reply and (reply.citations or links):
                         # Collapsed so the answer stays readable; every citation and link is one click away
                         summary = f"Sources ({len(reply.citations)})" + (f" · {len(links)} links" if links else "")
-                        with st.expander(summary, icon=":material/source:"):
+                        with st.expander(summary):
                             for citation in reply.citations:
                                 st.text(f"Evidence: {citation.evidence_id}\nSource: {citation.source}")
                             for text, url in links:
