@@ -70,9 +70,13 @@ def render_dashboard():
     if "dashboard_service" not in st.session_state:
         st.session_state["dashboard_service"] = create_service()
     service = st.session_state["dashboard_service"]
-    if st.session_state.pop("profile_deleted", False):
-        _set_editor(Profile())
+    deleted_id = st.session_state.pop("profile_deleted", None)
+    if deleted_id:
+        # Clear the dropdown before it is drawn: its options no longer include the deleted profile.
         st.session_state["saved_profile_selection"] = None
+    active_profile = st.session_state.get("active_profile")
+    if deleted_id and active_profile is not None and active_profile.profile_id == deleted_id:
+        _set_editor(Profile())
         st.session_state["chat_profile_id"] = None
         st.session_state["chat_session_id"] = None
         st.session_state["chat_conversation_selection"] = None
@@ -133,6 +137,7 @@ def render_dashboard():
                 st.error(markdown_text(str(error)))
         if st.button("New profile", key="new_profile", icon=":material/add:", width="stretch"):
             _set_editor(Profile())
+        _render_delete_profile(service, by_id, selected)
         st.divider()
         st.subheader("Recommendation settings")
         k = st.slider("Number of jobs", 1, 20, 10, key="top_k")
@@ -235,22 +240,6 @@ def render_dashboard():
         except DashboardError as error:
             st.error(markdown_text(str(error)))
 
-    with st.sidebar:
-        active_id = st.session_state["active_profile"].profile_id
-        if active_id:
-            with st.expander("Delete local profile"):
-                st.caption("Deletes this saved profile (including extracted resume text), all its conversations, "
-                           "and its job feedback. Other profiles are preserved. Anonymous execution logs are retained. "
-                           "This does not erase backups or SQLite free pages.")
-                confirmed = st.checkbox("Delete this profile and its history", key=f"confirm_delete_{active_id}")
-                if st.button("Delete saved profile", key="delete_profile", disabled=not confirmed):
-                    try:
-                        service.delete_profile(active_id)
-                        st.session_state["profile_deleted"] = True
-                        st.session_state["dashboard_notice"] = "Local profile, conversations, and feedback deleted."
-                        st.rerun()
-                    except DashboardError as error:
-                        st.error(markdown_text(str(error)))
     with st.expander("Run a career request"):
         st.caption("Explicitly runs recommendations using the saved profile and current settings. "
                    "Save profile-form edits first. A role in the command affects this run, not the saved profile. "
@@ -329,6 +318,29 @@ def render_dashboard():
         steps(stage)
     with summary_slot.container():
         _render_profile_summary(st.session_state["active_profile"])
+
+
+def _render_delete_profile(service, by_id: dict, selected: str | None):
+    """Delete the profile picked in the dropdown, or else the open one, without loading it first."""
+    target_id = selected or st.session_state["active_profile"].profile_id
+    if not target_id or target_id not in by_id:
+        return
+    target = by_id[target_id]
+    name = f"{target.title or target.target_role or 'Profile'} ({target_id[:8]})"
+    with st.expander("Delete a profile"):
+        st.caption(f"Deletes **{markdown_text(name)}**, including extracted resume text, all its conversations, "
+                   "and its job feedback. Other profiles are kept. Anonymous execution logs are retained. "
+                   "This does not erase backups or SQLite free pages.")
+        confirmed = st.checkbox("Delete this profile and its history", key=f"confirm_delete_{target_id}")
+        if st.button("Delete saved profile", key="delete_profile", type="primary", disabled=not confirmed,
+                     width="stretch"):
+            try:
+                service.delete_profile(target_id)
+                st.session_state["profile_deleted"] = target_id
+                st.session_state["dashboard_notice"] = f"Deleted {name}, with its conversations and feedback."
+                st.rerun()
+            except DashboardError as error:
+                st.error(markdown_text(str(error)))
 
 
 def _render_last_run(last_run):
