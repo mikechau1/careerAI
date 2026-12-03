@@ -37,7 +37,8 @@ def gap_table(gaps) -> pd.DataFrame:
 
 
 # Status colors from the design system; each also differs in lightness so the chart doesn't
-# rely on hue alone, and the status is repeated in the hover text and the table.
+# rely on hue alone, and the status is repeated in the hover text and the table. All three keep
+# >=3:1 contrast against both the light and the dark page background.
 GAP_COLORS = {"Missing": "#B45309", "Improve": "#0369A1", "Matched": "#15803D"}
 
 
@@ -53,8 +54,10 @@ def gap_figure(gaps):
                           yaxis={"autorange": "reversed"}, margin={"l": 10, "r": 10, "t": 10, "b": 10},
                           height=max(260, 44 + 34 * len(frame)), bargap=0.35,
                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                          font={"family": "Fira Sans, system-ui, sans-serif", "color": "#334155", "size": 13},
-                          xaxis={"gridcolor": "#E2E8F0", "zeroline": False})
+                          # text and grid colors come from Streamlit's chart theme, so the chart
+                          # follows light and dark mode
+                          font={"family": "Fira Sans, system-ui, sans-serif", "size": 13},
+                          xaxis={"zeroline": False})
     return figure
 
 

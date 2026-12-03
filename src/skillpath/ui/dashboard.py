@@ -74,9 +74,14 @@ def render_dashboard():
     eyebrow("Agentic career recommender")
     st.title("SkillPath AI")
     st.caption("Career recommendations, skill gaps, and a practical learning path. No paid API key required.")
-    # The step cards double as a progress tracker; they're filled at the end of the run so they
+    # The step cards double as a progress tracker. Drawn now from the state at the start of the run
+    # (so they stay visible during a long pipeline run), then refreshed at the end of the run to
     # reflect saves and results produced further down this script.
     steps_slot = st.empty()
+    early_stage = 2 if st.session_state.get("dashboard_result") is not None else (
+        1 if st.session_state["active_profile"].profile_id else 0)
+    with steps_slot.container():
+        steps(early_stage, key_suffix="-early")
     _flush_toasts()
 
     readiness = artifact_status()
